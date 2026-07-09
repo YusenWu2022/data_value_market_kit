@@ -1,0 +1,16 @@
+pricing:
+  name: second_price_market_demo
+  output_dir: outputs/demo/pricing
+  mechanism:
+    name: pricing.second_price_market
+    params:
+      reserve_price: 1000.0
+  bids:
+    mode: truthful
+  supply:
+    demo_multimodal_pack: 1
+  demand:
+    buyer_text_video_lab: 1
+    buyer_general_ai_team: 1
+  market_context:
+    product_replicable: false

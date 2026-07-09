@@ -1,0 +1,6 @@
+pipeline:
+  name: minimal_end_to_end
+  output_dir: outputs/demo
+  evaluation_config: configs/evaluation/multimodal_minimal.yaml
+  valuation_config: configs/valuation/minimal_user_task_value.yaml
+  pricing_config: configs/pricing/second_price_market.yaml

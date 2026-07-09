@@ -1,0 +1,27 @@
+valuation:
+  name: minimal_user_task_value
+  output_dir: outputs/demo/valuation
+  rights_bundle:
+    license_type: non_exclusive
+    duration_months: 12
+    multiplier: 1.0
+  cost_context:
+    adoption_cost: 150.0
+  value_function:
+    name: valuation.weighted_user_task
+    params:
+      base_price: 10000.0
+      currency: USD
+  users:
+    - user_id: buyer_text_video_lab
+      value_multiplier: 1.2
+    - user_id: buyer_general_ai_team
+      value_multiplier: 0.9
+  tasks:
+    - task_id: multimodal_training
+      metric_weights:
+        text_diversity: 0.20
+        image_format_quality: 0.15
+        audio_format_quality: 0.15
+        video_motion_quality: 0.30
+        multimodal_integrity: 0.20

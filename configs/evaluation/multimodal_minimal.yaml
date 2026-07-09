@@ -1,0 +1,39 @@
+evaluation:
+  name: multimodal_minimal
+  product_id: demo_multimodal_pack
+  output_dir: outputs/demo/evaluation
+  data_sources:
+    text: examples/data/text.jsonl
+    image: examples/data/image.jsonl
+    audio: examples/data/audio.jsonl
+    video: examples/data/video.jsonl
+    multimodal: examples/data/multimodal.jsonl
+  metrics:
+    - name: text.lexical_diversity
+      source: text
+      alias: text_diversity
+      params:
+        text_field: text
+        min_tokens: 2
+    - name: image.metadata_quality
+      source: image
+      alias: image_format_quality
+      params:
+        min_width: 512
+        min_height: 512
+    - name: audio.metadata_quality
+      source: audio
+      alias: audio_format_quality
+      params:
+        min_sample_rate: 16000
+    - name: video.motion_metadata
+      source: video
+      alias: video_motion_quality
+      params:
+        min_duration_sec: 2.0
+        min_fps: 20
+    - name: multimodal.package_integrity
+      source: multimodal
+      alias: multimodal_integrity
+      params:
+        required_modalities: [text, image, audio, video]
