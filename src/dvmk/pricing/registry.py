@@ -13,9 +13,18 @@ def register_mechanism(name: str):
 
 def get_mechanism(name: str) -> Type[BaseMarketMechanism]:
     if name not in MECHANISM_REGISTRY:
-        raise KeyError(f"Mechanism '{name}' is not registered. Registered: {sorted(MECHANISM_REGISTRY)}")
+        raise KeyError(
+            f"Mechanism '{name}' is not registered. "
+            f"Registered: {sorted(MECHANISM_REGISTRY)}"
+        )
     return MECHANISM_REGISTRY[name]
 
 
 def import_builtin_mechanisms() -> None:
+    # Import modules for registration side effects.
+    from dvmk.pricing.mechanisms import posted_price  # noqa: F401
+    from dvmk.pricing.mechanisms import first_price_auction  # noqa: F401
     from dvmk.pricing.mechanisms import second_price_market  # noqa: F401
+    from dvmk.pricing.mechanisms import vcg  # noqa: F401
+    from dvmk.pricing.mechanisms import mcafee_double_auction  # noqa: F401
+    from dvmk.pricing.mechanisms import menu_pricing  # noqa: F401

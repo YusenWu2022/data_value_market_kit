@@ -1,56 +1,71 @@
+from __future__ import annotations
+
 from collections import defaultdict
+
 from dvmk.pricing.base import BaseMarketMechanism, PricingResult
 from dvmk.pricing.registry import register_mechanism
+from dvmk.pricing.utils import capacity_of, clean_money, demand_of, group_by_product, valid_bids, value_of
 
 
 @register_mechanism("pricing.second_price_market")
 class SecondPriceMarket(BaseMarketMechanism):
-    """A minimal multi-product second-price market.
-
-    For each product, buyers are ranked by bid. Up to `supply[product_id]`
-    winners receive access. Each winner pays the next losing bid when available,
-    otherwise the reserve price.
-    """
+    """Independent multi-unit Vickrey-style second-price markets."""
 
     name = "pricing.second_price_market"
 
     def __init__(self, reserve_price: float = 0.0):
-        self.reserve_price = reserve_price
+        self.reserve_price = float(reserve_price)
 
     def run(self, values, bids, supply, demand, market_context):
-        by_product = defaultdict(list)
-        for bid in bids:
-            if bid.bid_value >= self.reserve_price:
-                by_product[bid.product_id].append(bid)
-
+        grouped = group_by_product(valid_bids(bids, self.reserve_price))
+        buyer_used = defaultdict(int)
         allocation = defaultdict(list)
         payments = defaultdict(float)
         seller_revenue = defaultdict(float)
-        welfare = 0.0
+        winners = []
+        clearing_prices = {}
 
-        for product_id, product_bids in by_product.items():
-            product_bids = sorted(product_bids, key=lambda b: b.bid_value, reverse=True)
-            capacity = int(supply.get(product_id, 1))
-            winners = product_bids[:capacity]
-            next_bid = product_bids[capacity].bid_value if len(product_bids) > capacity else self.reserve_price
-            price = max(self.reserve_price, next_bid)
-            for winner in winners:
+        for product_id, product_bids in grouped.items():
+            capacity = capacity_of(supply, product_id, 1)
+            ranked = sorted(product_bids, key=lambda b: (-float(b.bid_value), b.buyer_id))
+
+            product_winners = []
+            losing_bids = []
+
+            for bid in ranked:
+                if len(product_winners) < capacity and buyer_used[bid.buyer_id] < demand_of(demand, bid.buyer_id, 10**9):
+                    product_winners.append(bid)
+                else:
+                    losing_bids.append(bid)
+
+            if not product_winners:
+                continue
+
+            highest_losing_bid = float(losing_bids[0].bid_value) if losing_bids else self.reserve_price
+            price = max(self.reserve_price, highest_losing_bid)
+            clearing_prices[product_id] = clean_money(price)
+
+            for winner in product_winners:
                 allocation[winner.buyer_id].append(product_id)
                 payments[winner.buyer_id] += price
                 seller_revenue[product_id] += price
-                welfare += float(values.get(winner.buyer_id, {}).get(product_id, winner.bid_value))
+                buyer_used[winner.buyer_id] += 1
+                winners.append(winner)
 
-        diagnostics = {
-            "num_bids": len(bids),
-            "reserve_price": self.reserve_price,
-            "allocated_products": sorted({p for ps in allocation.values() for p in ps}),
-            "individual_rationality_assumed": True,
-        }
+        welfare = sum(value_of(values, b.buyer_id, b.product_id, b.bid_value) for b in winners)
+
         return PricingResult(
             mechanism=self.name,
             allocation=dict(allocation),
-            payments={k: round(v, 6) for k, v in payments.items()},
-            seller_revenue={k: round(v, 6) for k, v in seller_revenue.items()},
-            welfare=round(welfare, 6),
-            diagnostics=diagnostics,
+            payments={k: clean_money(v) for k, v in payments.items()},
+            seller_revenue={k: clean_money(v) for k, v in seller_revenue.items()},
+            welfare=clean_money(welfare),
+            diagnostics={
+                "num_bids": len(bids),
+                "num_eligible_bids": sum(len(v) for v in grouped.values()),
+                "num_winners": len(winners),
+                "reserve_price": self.reserve_price,
+                "clearing_prices": clearing_prices,
+                "truthful_for_single_item_private_value_case": True,
+            },
         )

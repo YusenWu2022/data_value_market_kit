@@ -1,0 +1,19 @@
+pricing:
+  name: first_price_auction_demo
+  output_dir: outputs/demo/pricing_first_price
+
+  mechanism:
+    name: pricing.first_price_auction
+    params:
+      reserve_price: 1000.0
+
+  bids:
+    mode: shaded
+    shading: 0.9
+
+  supply:
+    demo_multimodal_pack: 1
+
+  demand:
+    buyer_text_video_lab: 1
+    buyer_general_ai_team: 1

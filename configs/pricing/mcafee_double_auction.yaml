@@ -1,0 +1,19 @@
+pricing:
+  name: mcafee_double_auction_demo
+  output_dir: outputs/demo/pricing_mcafee
+
+  mechanism:
+    name: pricing.mcafee_double_auction
+
+  bids:
+    mode: truthful
+
+  market_context:
+    asks:
+      demo_multimodal_pack:
+        - seller_id: supplier_a
+          ask_price: 3000.0
+          quantity: 1
+        - seller_id: supplier_b
+          ask_price: 6500.0
+          quantity: 1

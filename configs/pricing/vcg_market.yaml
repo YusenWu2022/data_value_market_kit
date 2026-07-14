@@ -1,0 +1,19 @@
+pricing:
+  name: vcg_demo
+  output_dir: outputs/demo/pricing_vcg
+
+  mechanism:
+    name: pricing.vcg
+    params:
+      reserve_price: 1000.0
+      max_bids: 20
+
+  bids:
+    mode: truthful
+
+  supply:
+    demo_multimodal_pack: 1
+
+  demand:
+    buyer_text_video_lab: 1
+    buyer_general_ai_team: 1
