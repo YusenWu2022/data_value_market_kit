@@ -90,6 +90,14 @@ outputs/demo/
 └── reports/report.md
 ```
 
+## Only run single-media evaluation
+
+pip install -e ".[video]"
+
+PYTHONPATH=src python -m dvmk.cli evaluate \
+  --config configs/evaluation/video_cv_quality.yaml \
+  --output outputs/demo/video_evaluation
+
 ## Conceptual model
 
 ### Data product

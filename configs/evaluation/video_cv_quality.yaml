@@ -1,0 +1,65 @@
+evaluation:
+  name: video_cv_quality
+  product_id: demo_video_pack
+  output_dir: outputs/demo/video_evaluation
+
+  data_sources:
+    video: examples/data/video.jsonl
+
+  metrics:
+    - name: video.format_probe
+      source: video
+      alias: video_format_validity
+      params:
+        min_width: 640
+        min_height: 360
+        min_fps: 20
+        min_duration_sec: 1.0
+        allowed_codecs: [h264, h265, hevc, av1]
+        require_audio: false
+
+    - name: video.segmentation.pyscenedetect
+      source: video
+      alias: video_segmentation_quality
+      params:
+        target_scene_count: 1
+        max_reasonable_scenes: 4
+        detector_threshold: 27.0
+        max_items: 20
+
+    - name: video.motion.optical_flow
+      source: video
+      alias: video_motion_quality
+      params:
+        target_motion: 0.45
+        sigma: 0.25
+        max_frames: 24
+        resize_width: 320
+
+    - name: video.temporal.ssim_consistency
+      source: video
+      alias: video_temporal_consistency
+      params:
+        max_frames: 24
+        resize_width: 320
+        static_penalty: true
+
+    - name: video.cleanliness.basic_cv
+      source: video
+      alias: video_cleanliness
+      params:
+        blur_laplacian_threshold: 80.0
+        black_mean_threshold: 8.0
+        black_std_threshold: 5.0
+        freeze_diff_threshold: 0.003
+        max_frames: 32
+        resize_width: 320
+
+    - name: video.safety.privacy_cv
+      source: video
+      alias: video_privacy_safety
+      params:
+        face_risk_weight: 0.6
+        pii_risk_weight: 0.4
+        max_frames: 12
+        resize_width: 320

@@ -1,3 +1,5 @@
 {"id": "v1", "duration_sec": 8.0, "fps": 30, "width": 1280, "height": 720, "motion_score": 0.72}
 {"id": "v2", "duration_sec": 3.5, "fps": 24, "width": 1920, "height": 1080, "motion_score": 0.55}
 {"id": "v3", "duration_sec": 1.0, "fps": 15, "width": 640, "height": 360, "motion_score": 0.2}
+{"id":"v1","path":"examples/assets/videos/sample_001.mp4","caption":"A person is pouring water into a cup.","duration_sec":8.0,"task_label":"pouring","license":"internal_training"}
+{"id":"v2","path":"examples/assets/videos/sample_002.mp4","caption":"A robot arm picks up a small object.","duration_sec":6.2,"task_label":"pick_and_place","license":"internal_training"}

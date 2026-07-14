@@ -22,5 +22,16 @@ def import_builtin_metrics() -> None:
     from dvmk.evaluation.text import lexical_diversity  # noqa: F401
     from dvmk.evaluation.image import metadata_quality  # noqa: F401
     from dvmk.evaluation.audio import metadata_quality  # noqa: F401
+
+    # Keep the original minimal video metric for backward compatibility.
     from dvmk.evaluation.video import motion_metadata  # noqa: F401
+
+    # Concrete video metrics.
+    from dvmk.evaluation.video import format_probe  # noqa: F401
+    from dvmk.evaluation.video import segmentation  # noqa: F401
+    from dvmk.evaluation.video import motion  # noqa: F401
+    from dvmk.evaluation.video import temporal_consistency  # noqa: F401
+    from dvmk.evaluation.video import cleanliness  # noqa: F401
+    from dvmk.evaluation.video import safety_privacy  # noqa: F401
+
     from dvmk.evaluation.multimodal import package_integrity  # noqa: F401
