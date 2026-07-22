@@ -1,3 +1,5 @@
+![Data worth pipe](logo.PNG)
+
 # Data Value Market Kit
 
 **Data Value Market Kit (DVMK)** is an extensible open-source reference implementation for a three-stage data quality, data valuation, and data pricing pipeline:

@@ -28,3 +28,9 @@ def import_builtin_mechanisms() -> None:
     from dvmk.pricing.mechanisms import vcg  # noqa: F401
     from dvmk.pricing.mechanisms import mcafee_double_auction  # noqa: F401
     from dvmk.pricing.mechanisms import menu_pricing  # noqa: F401
+
+    from dvmk.pricing.mechanisms import externality_vcg  # noqa: F401
+    from dvmk.pricing.mechanisms import budget_procurement  # noqa: F401
+    from dvmk.pricing.mechanisms import contribution_fairshare  # noqa: F401
+    from dvmk.pricing.mechanisms import no_arbitrage_projection  # noqa: F401
+    from dvmk.pricing.mechanisms import freshness_posted_price  # noqa: F401

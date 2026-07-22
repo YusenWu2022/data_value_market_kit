@@ -198,3 +198,51 @@ It contains allocation, payments, seller revenue, welfare, diagnostics, and the 
 
 
 
+## Optional Mechanism Design Modules
+
+### `pricing.externality_vcg`
+
+VCG-style mechanism with directed competitive externalities.
+
+It is useful when giving the same data to one buyer changes the utility of another buyer. For example, if two direct competitors both receive the same high-value training dataset, each buyer's strategic advantage may be reduced.
+
+Reported welfare:
+
+```text
+W(x) = sum_i bid_i(x) - ExternalityPenalty(x)
+Payment:
+payment_i = W^*_{-i} - W_{-i}(x^*)
+The current implementation uses exact exhaustive search and is intended for small markets.
+
+---
+pricing.budget_procurement
+A budget-constrained data procurement baseline.
+The platform has a fixed budget and chooses supplier units by contribution-per-price:
+score_j = contribution_j / ask_price_j
+The selected suppliers are paid their asks until the budget is exhausted.
+This is a practical procurement baseline, not a truthful dominant-strategy procurement mechanism.
+
+---
+pricing.contribution_fairshare
+A revenue-sharing mechanism for data products built from multiple contributors.
+After buyers pay for the product, revenue is split across contributors according to normalized contribution scores:
+share_s = contribution_s / sum_k contribution_k
+payment_s = product_revenue * share_s
+This is useful when valuation or influence scores are available for raw data suppliers, annotators, cleaning pipelines, or rights providers.
+
+---
+pricing.no_arbitrage_projection
+A posted-pricing mechanism with no-arbitrage projection for related data products.
+Supported constraints include:
+subset_price <= parent_price
+parent_price <= sum(child_prices)
+lower_quality_price <= higher_quality_price
+The mechanism adjusts base prices into a simple no-arbitrage region before applying posted-price allocation.
+
+---
+pricing.freshness_posted_price
+A dynamic posted-price mechanism for time-sensitive data.
+Price:
+price_p = base_price_p * exp(-lambda * age_days_p) * demand_multiplier_p
+The demand multiplier increases when demand is high relative to supply and is clipped to a configured range.
+This is useful for fresh IoT data, news data, traffic data, product-interface data, policy data, or any data whose value decays over time.
