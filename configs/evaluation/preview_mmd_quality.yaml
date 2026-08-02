@@ -1,0 +1,18 @@
+evaluation:
+  name: preview_mmd_quality
+  product_id: supplier_a_preview
+  output_dir: outputs/demo/preview_mmd_quality
+
+  data_sources:
+    preview: examples/data/supplier_preview_embeddings.jsonl
+
+  metrics:
+    - name: common.embedding_mmd_preview
+      source: preview
+      alias: distribution_fit_mmd
+      params:
+        embedding_field: embedding
+        reference_path: examples/data/reference_embeddings.jsonl
+        reference_embedding_field: embedding
+        kernel_gamma: median
+        score_gamma: 1.0

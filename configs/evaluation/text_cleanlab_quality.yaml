@@ -1,0 +1,19 @@
+evaluation:
+  name: text_cleanlab_quality
+  product_id: demo_labeled_text_pack
+  output_dir: outputs/demo/text_cleanlab_quality
+
+  data_sources:
+    text: examples/data/text_labeled.jsonl
+
+  metrics:
+    - name: common.cleanlab_label_quality
+      source: text
+      alias: label_quality_cleanlab
+      params:
+        label_field: label
+        pred_probs_field: pred_probs
+
+
+# {"id":"t1","text":"Good training example.","label":"positive","pred_probs":[0.05,0.95]}
+# {"id":"t2","text":"Bad training example.","label":"positive","pred_probs":[0.92,0.08]}

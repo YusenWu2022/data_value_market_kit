@@ -35,3 +35,5 @@ def import_builtin_metrics() -> None:
     from dvmk.evaluation.video import safety_privacy  # noqa: F401
 
     from dvmk.evaluation.multimodal import package_integrity  # noqa: F401
+
+    from dvmk.evaluation.common import cleanlab_issues  # noqa: F401

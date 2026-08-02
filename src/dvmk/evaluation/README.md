@@ -9,3 +9,19 @@ Subdirectories:
 - `audio`: audio format and signal quality metrics.
 - `video`: video clip, motion, temporal, and alignment metrics.
 - `multimodal`: cross-modal package integrity and synchronization metrics.
+
+## Optional Data-Centric and Semantic Metrics
+
+The evaluation package also includes optional cross-modal metrics.
+
+### `common.cleanlab_label_quality`
+
+Uses cleanlab to detect likely label issues from `label` and `pred_probs` fields. It returns the average label quality score and reports the detected label issue rate.
+
+### `common.embedding_mmd_preview`
+
+Compares preview-sample embeddings against a reference distribution using an RBF-kernel MMD score. This is useful for supplier preview evaluation, domain-fit analysis, and distribution-level data valuation.
+
+### `common.litellm_semantic_judge`
+
+Uses LiteLLM as a provider-agnostic LLM backend for semantic data quality checks. It is intended for sampled review of high-value or hard-to-score fields such as caption usefulness, task fit, documentation completeness, and compliance explanations.

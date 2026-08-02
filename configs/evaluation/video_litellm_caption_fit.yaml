@@ -1,0 +1,29 @@
+evaluation:
+  name: video_litellm_caption_fit
+  product_id: demo_video_pack
+  output_dir: outputs/demo/video_litellm_caption_fit
+
+  data_sources:
+    video: examples/data/video.jsonl
+
+  metrics:
+    - name: common.litellm_semantic_judge
+      source: video
+      alias: video_caption_task_fit
+      params:
+        model: openai/gpt-4o-mini
+        max_items: 20
+        temperature: 0.0
+        prompt_template: |
+          Evaluate whether this video caption is useful for training a video understanding or text-to-video model.
+
+          Video metadata:
+          id: {id}
+          duration_sec: {duration_sec}
+          fps: {fps}
+          width: {width}
+          height: {height}
+          caption: {caption}
+
+          Return JSON only:
+          {"score": <a number from 0 to 1>, "reason": "<short reason>"}
