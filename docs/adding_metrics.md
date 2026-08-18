@@ -1,12 +1,14 @@
 # Adding Metrics
 
-A metric is a class that inherits from `BaseMetric` and returns `MetricResult`.
+For the complete executable walkthrough, see **README case C1**: [`C1 · Add a Metric`](../README.md#case-c1).
 
-Steps:
+Recommended workflow:
 
-1. Add a new Python file under `src/dvmk/evaluation/<modality>/` or `plugins/evaluation/`.
-2. Register the class with `@register_metric("namespace.metric_name")`.
-3. Add the metric name and parameters to an evaluation YAML file.
-4. Run `dvmk evaluate`.
+1. Prototype under `plugins/evaluation/` with `@register_metric(...)`.
+2. Create a YAML config under `configs/evaluation/`.
+3. Run it with `dvmk evaluate --plugin-file ...`.
+4. Check both `evaluation_vector.json` and `metric_results.json`.
+5. Add unit tests for normal and edge cases.
+6. When stable, move the metric under `src/dvmk/evaluation/<modality>/` and import it from `import_builtin_metrics()`.
 
-Metrics should return normalized values when possible. Values should usually lie in `[0, 1]`, where larger is better. If a raw metric is naturally a risk or error rate, either invert it in the metric implementation or clearly document it.
+Metrics should document their input fields, score direction, normalization, optional dependencies, and skipped/error behavior.

@@ -1,19 +1,20 @@
 # Data Value Market Kit Documentation
 
-This documentation explains the design of Data Value Market Kit, a reference repository for a three-stage data market pipeline: evaluation, valuation, and pricing.
+The root [`README.md`](../README.md) is the primary operational guide. It is organized by concrete user and contributor cases rather than by package internals.
 
-## Main ideas
+Start there if you want to:
 
-- Evaluation produces reusable modality-aware metric vectors.
-- Valuation converts metric vectors into buyer/task-specific value scalars.
-- Pricing runs explicit market mechanisms to produce allocation and payment.
+- run the full Evaluation → Valuation → Pricing pipeline;
+- bring your own JSONL data;
+- run only one stage;
+- compare market mechanisms;
+- add a metric, valuator, or mechanism;
+- test a local plugin without editing core;
+- contribute a reproducible experiment;
+- extend DVMK toward data-market benchmarks, LLM-evolved valuation, simulation, or long-horizon trading.
 
-## Directory map
+Useful architecture artifacts:
 
-- `src/dvmk/core`: shared data types, config loading, artifact writing, and pipeline orchestration.
-- `src/dvmk/evaluation`: base classes, registry, runner, and modality-specific metrics.
-- `src/dvmk/valuation`: value functions and user/task context models.
-- `src/dvmk/pricing`: market mechanisms, bids, allocations, payments, and diagnostics.
-- `configs`: YAML files that define reproducible runs.
-- `examples`: small manifests used by the minimal demo.
-- `plugins`: examples for out-of-tree extensions.
+- [`assets/dvmk_architecture.svg`](assets/dvmk_architecture.svg) — editable vector diagram;
+- [`dvmk_architecture.mmd`](dvmk_architecture.mmd) — Mermaid source;
+- [`index.html`](index.html) — static GitHub Pages homepage.

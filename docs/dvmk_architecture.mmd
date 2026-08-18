@@ -1,0 +1,105 @@
+flowchart TB
+    classDef implemented fill:#E8F1FF,stroke:#3B82F6,color:#102A43,stroke-width:1.5px;
+    classDef extension fill:#ECFDF5,stroke:#10B981,color:#064E3B,stroke-width:1.5px;
+    classDef roadmap fill:#FFF7ED,stroke:#F59E0B,color:#7C2D12,stroke-width:1.5px,stroke-dasharray: 6 4;
+    classDef artifact fill:#F5F3FF,stroke:#8B5CF6,color:#3B276A,stroke-width:1.5px;
+
+    subgraph UI["Interfaces & Reproducibility"]
+      CLI["CLI\ndvmk evaluate / value / price / run"]:::implemented
+      CFG["YAML experiment configs"]:::implemented
+      PLUG["Local plugin loader\n--plugin-file"]:::extension
+      TEST["Tests · Makefile · docs"]:::implemented
+    end
+
+    subgraph DATA["Data Product & Manifest Layer"]
+      MAN["JSONL manifests\nproduct_id · metadata · fields"]:::implemented
+      MOD["Text · Image · Audio · Video · Multimodal"]:::implemented
+      PRE["Preview / reference embeddings"]:::implemented
+      ADP["Parquet · object store · streaming adapters"]:::roadmap
+    end
+
+    subgraph EVAL["Evaluation Layer"]
+      ER["Metric Registry + BaseMetric"]:::extension
+      BASIC["Lightweight metrics\nlexical · metadata · integrity"]:::implemented
+      ADV["Advanced metrics\nCV · Cleanlab · MMD · LiteLLM"]:::implemented
+      EV["Evaluation Vector\nreusable quality representation"]:::artifact
+    end
+
+    subgraph VAL["Valuation Layer"]
+      VR["Valuator Registry + BaseValuator"]:::extension
+      CTX["Buyer · Task · Rights · Cost context"]:::implemented
+      WV["weighted_user_task"]:::implemented
+      DV["distribution_preview_value"]:::implemented
+      FUTV["Shapley · influence · learned valuation"]:::roadmap
+      EVO["LLM-evolved valuation functions"]:::roadmap
+      VV["Buyer/task-specific values"]:::artifact
+    end
+
+    subgraph MKT["Market & Mechanism Layer"]
+      MR["Mechanism Registry + BaseMarketMechanism"]:::extension
+      BID["Bid builder\ntruthful · shaded · explicit entries"]:::implemented
+      SD["Supply · demand · asks · market context"]:::implemented
+      MECH["Posted · First-price · Second-price\nVCG · McAfee · Menu"]:::implemented
+      RESEARCH["Budget procurement · fair-share\nno-arbitrage · freshness pricing"]:::extension
+      PM["Allocation · Payment · Revenue · Welfare"]:::artifact
+    end
+
+    subgraph ECO["Benchmark & Simulation Ecosystem"]
+      DMB["Data-in-Market Benchmark"]:::roadmap
+      MMB["Mechanism Design Benchmark"]:::roadmap
+      SIM["Multi-agent Data Market Simulator"]:::roadmap
+      LONG["Long-horizon / temporal trading"]:::roadmap
+      AGENT["Strategic / learning / LLM agents"]:::roadmap
+      LEAD["Property checks · leaderboards · lineage"]:::roadmap
+    end
+
+    CLI --> MAN
+    CFG --> MAN
+    PLUG -.registers.-> ER
+    PLUG -.registers.-> VR
+    PLUG -.registers.-> MR
+    TEST -.validates.-> EVAL
+    TEST -.validates.-> VAL
+    TEST -.validates.-> MKT
+
+    MAN --> BASIC
+    MOD --> ADV
+    PRE --> ADV
+    ADP -.future adapter.-> ER
+    ER --> BASIC
+    ER --> ADV
+    BASIC --> EV
+    ADV --> EV
+
+    EV --> WV
+    EV --> DV
+    CTX --> WV
+    CTX --> DV
+    VR --> WV
+    VR --> DV
+    VR -.extends.-> FUTV
+    VR -.extends.-> EVO
+    WV --> VV
+    DV --> VV
+    FUTV -.future.-> VV
+    EVO -.future.-> VV
+
+    VV --> BID
+    SD --> MECH
+    BID --> MECH
+    MR --> MECH
+    MR --> RESEARCH
+    MECH --> PM
+    RESEARCH --> PM
+
+    EV -.benchmark input.-> DMB
+    VV -.benchmark input.-> MMB
+    PM -.market outcome.-> DMB
+    PM -.market outcome.-> MMB
+    DMB --> SIM
+    MMB --> SIM
+    AGENT --> SIM
+    SIM --> LONG
+    SIM --> LEAD
+    LONG --> LEAD
+    LEAD -.feedback.-> EVO

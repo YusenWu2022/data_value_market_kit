@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="description" content="Data Value Market Kit: an extensible framework for data evaluation, buyer-specific valuation, pricing mechanisms, and data-market research." />
+  <title>Data Value Market Kit · DVMK</title>
+  <link rel="stylesheet" href="./assets/site.css" />
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <div class="brand">DVMK · Data Value Market Kit</div>
+    <div class="links">
+      <a href="#pipeline">Pipeline</a>
+      <a href="#use-cases">Use cases</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#contribute">Contribute</a>
+      <a href="#roadmap">Roadmap</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Open-source data market research framework</div>
+    <h1>Evaluate data. Value it for a buyer. Put it into a market.</h1>
+    <p class="lead">DVMK 把数据质量评估、buyer/task-specific 估值和市场机制拆成可替换的独立层，让研究者可以固定其他环节，只比较自己真正关心的 metric、valuation function 或 mechanism。</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/YusenWu2022/data_value_market_kit/blob/main/README.md">Open case-based README</a>
+      <a class="btn" href="https://github.com/YusenWu2022/data_value_market_kit">GitHub Repository</a>
+      <a class="btn" href="./assets/dvmk_architecture.svg">View vector architecture</a>
+      <a class="btn" href="./dvmk_architecture.mmd">Mermaid source</a>
+    </div>
+    <div class="badges">
+      <span class="badge">Python 3.10+</span>
+      <span class="badge">Config-first</span>
+      <span class="badge">Registry + local plugins</span>
+      <span class="badge">MIT License</span>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="pipeline">
+  <div class="wrap">
+    <h2>One pipeline, three replaceable research layers</h2>
+    <p class="section-intro">每一层有清晰的输入输出 contract。Evaluation 可以单独复用；Valuation 可以接外部 evaluation vector；Pricing 可以接外部 values。</p>
+    <div class="flow">
+      <div class="node">Data Product<br/>JSONL / manifest</div><div class="arrow">→</div>
+      <div class="node">Evaluation<br/>quality &amp; fit metrics</div><div class="arrow">→</div>
+      <div class="node">Valuation<br/>buyer · task · rights</div><div class="arrow">→</div>
+      <div class="node">Market<br/>allocation · payment</div>
+    </div>
+    <pre><code>dvmk run --config configs/pipeline/minimal_end_to_end.yaml</code></pre>
+  </div>
+</section>
+
+<section id="use-cases">
+  <div class="wrap">
+    <h2>Start from the case you actually need</h2>
+    <p class="section-intro">完整逐步命令、示例 YAML、输入输出检查方式都在 README；主页只保留任务地图。</p>
+    <div class="grid">
+      <article class="card"><span class="tag impl">USER</span><h3>Run the full demo</h3><p>从多模态 manifest 出发，生成 evaluation vector、buyer values、allocation 和 payments。</p><a href="https://github.com/YusenWu2022/data_value_market_kit/blob/main/README.md#case-u1">U1 · End-to-end →</a></article>
+      <article class="card"><span class="tag impl">USER</span><h3>Bring your own data</h3><p>把自己的 JSONL manifest 接到现有 metric，不需要重写 valuation 或 pricing。</p><a href="https://github.com/YusenWu2022/data_value_market_kit/blob/main/README.md#case-u3">U3 · Own data →</a></article>
+      <article class="card"><span class="tag impl">USER</span><h3>Compare mechanisms</h3><p>固定一组 buyer values，比较 Posted、First-price、Second-price、VCG、McAfee 和 Menu pricing。</p><a href="https://github.com/YusenWu2022/data_value_market_kit/blob/main/README.md#case-u7">U7 · Mechanism compare →</a></article>
+      <article class="card"><span class="tag ext">CONTRIBUTOR</span><h3>Add a metric</h3><p>先用 --plugin-file 快速验证，再决定是否迁移到 built-in registry。</p><a href="https://github.com/YusenWu2022/data_value_market_kit/blob/main/README.md#case-c1">C1 · New metric →</a></article>
+      <article class="card"><span class="tag ext">CONTRIBUTOR</span><h3>Add a valuator</h3><p>实现 BaseValuator，把 evaluation vector 映射成 buyer/task-specific value。</p><a href="https://github.com/YusenWu2022/data_value_market_kit/blob/main/README.md#case-c2">C2 · New valuator →</a></article>
+      <article class="card"><span class="tag ext">CONTRIBUTOR</span><h3>Add a mechanism</h3><p>实现统一 market interface，并报告 allocation、payments、revenue、welfare 和 diagnostics。</p><a href="https://github.com/YusenWu2022/data_value_market_kit/blob/main/README.md#case-c3">C3 · New mechanism →</a></article>
+    </div>
+  </div>
+</section>
+
+<section id="architecture">
+  <div class="wrap">
+    <h2>Layered ecosystem architecture</h2>
+    <p class="section-intro">蓝色表示当前实现，绿色表示稳定扩展 API，橙色虚线表示 roadmap。架构图只描述层次、组件和反馈关系，不承担操作教程。</p>
+    <div class="arch"><img src="./assets/dvmk_architecture.svg" alt="DVMK layered architecture" /></div>
+  </div>
+</section>
+
+<section id="contribute">
+  <div class="wrap">
+    <h2>Contribution paths</h2>
+    <p class="section-intro">试验型贡献和稳定 core 功能走不同路径，减少为一个研究原型修改核心包的成本。</p>
+    <div class="grid">
+      <article class="card"><span class="tag ext">FAST PATH</span><h3>Local plugin</h3><p>把一个 Python 文件放在 plugins/，用 decorator 注册，然后通过 <code>--plugin-file</code> 加载。</p><pre><code>dvmk evaluate \
+ --plugin-file plugins/evaluation/custom_text_metric.py \
+ --config configs/evaluation/plugin_text_count.yaml</code></pre></article>
+      <article class="card"><span class="tag impl">CORE PATH</span><h3>Built-in component</h3><p>成熟组件放进 src/dvmk 对应层，加入 import_builtin_*()，同时补 config、test 和文档。</p><a href="https://github.com/YusenWu2022/data_value_market_kit/blob/main/README.md#case-c7">Contributor checklist →</a></article>
+      <article class="card"><span class="tag impl">REPRODUCIBILITY</span><h3>Experiment contribution</h3><p>一个 benchmark case 同时提交输入准备、三层 config、关键 assertions 和一条最小复现命令。</p><a href="https://github.com/YusenWu2022/data_value_market_kit/blob/main/README.md#case-c6">Experiment case →</a></article>
+    </div>
+  </div>
+</section>
+
+<section id="roadmap">
+  <div class="wrap">
+    <h2>Research roadmap</h2>
+    <p class="section-intro">下一阶段围绕统一接口扩展市场层 benchmark、机制 benchmark、LLM evolution、动态模拟和长序数据交易。</p>
+    <div class="roadmap">
+      <article class="card"><span class="tag road">ROADMAP</span><h3>Data-in-Market Bench</h3><p>评价一个数据产品进入不同市场环境后的 welfare、utility、coverage 和 revenue。</p></article>
+      <article class="card"><span class="tag road">ROADMAP</span><h3>Mechanism Bench</h3><p>统一 instance 和 property checks，比较 auction / procurement / dynamic mechanisms。</p></article>
+      <article class="card"><span class="tag road">ROADMAP</span><h3>LLM Valuation Evolution</h3><p>候选 valuator 的 propose → validate → benchmark → select → feedback 闭环。</p></article>
+      <article class="card"><span class="tag road">ROADMAP</span><h3>Market Simulator</h3><p>多买家、多卖家、strategic/learning agents 与 repeated market clearing。</p></article>
+      <article class="card"><span class="tag road">ROADMAP</span><h3>Long-horizon Trading</h3><p>streaming、freshness、subscription、renewal 与 inter-temporal incentives。</p></article>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">Data Value Market Kit · MIT · Built as a modular research reference for data-market experiments.</div></footer>
+</body>
+</html>

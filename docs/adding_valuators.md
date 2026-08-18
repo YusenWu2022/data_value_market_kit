@@ -1,12 +1,16 @@
 # Adding Valuation Functions
 
-A valuator converts an evaluation vector into a user/task-specific scalar value.
+For a complete plugin-to-core example, see **README case C2**: [`C2 · Add a Valuator`](../README.md#case-c2).
 
-Steps:
+A valuator implements `BaseValuator.value(...)` and converts:
 
-1. Subclass `BaseValuator`.
-2. Register it with `@register_valuator("valuation.my_method")`.
-3. Define buyer profiles, task weights, right multipliers, and costs in YAML.
-4. Run `dvmk value`.
+```text
+evaluation_vector
++ buyer context
++ task context
++ rights bundle
++ cost context
+-> ValueResult
+```
 
-A good valuation function should expose its components. For example, the final value can be decomposed into base quality, task fit, novelty, rights multiplier, and adoption cost.
+Prototype with a local plugin first, expose important intermediate quantities in `components`, add boundary tests, and move the implementation into `src/dvmk/valuation/value_functions/` only when the API is stable.

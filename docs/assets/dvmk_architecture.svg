@@ -1,0 +1,213 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1160" viewBox="0 0 1600 1160" role="img" aria-labelledby="title desc">
+  <title id="title">DVMK / DataValuer layered architecture</title>
+  <desc id="desc">Layered open-source architecture showing implemented components, extension APIs, and roadmap modules for data evaluation, valuation, market mechanisms, benchmarks, simulation, and long-horizon data trading.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07111f"/>
+      <stop offset="0.58" stop-color="#0b1730"/>
+      <stop offset="1" stop-color="#101a2e"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e3a8a"/>
+      <stop offset="1" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#064e3b"/>
+      <stop offset="1" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4c1d95"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7c2d12"/>
+      <stop offset="1" stop-color="#ea580c"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" flood-opacity="0.24"/>
+    </filter>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#79a7ff"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#5eead4"/>
+    </marker>
+    <style>
+      .title{font:700 34px Inter,Segoe UI,Arial,sans-serif;fill:#f8fbff;letter-spacing:.2px}
+      .subtitle{font:400 15px Inter,Segoe UI,Arial,sans-serif;fill:#9fb3cc}
+      .layerTitle{font:700 17px Inter,Segoe UI,Arial,sans-serif;fill:#ecf4ff}
+      .cardTitle{font:700 15px Inter,Segoe UI,Arial,sans-serif;fill:#f7fbff}
+      .body{font:400 12.5px Inter,Segoe UI,Arial,sans-serif;fill:#b9c7da}
+      .small{font:600 11px Inter,Segoe UI,Arial,sans-serif;fill:#dbe8f8;letter-spacing:.35px}
+      .badge{font:700 10px Inter,Segoe UI,Arial,sans-serif;letter-spacing:.5px}
+      .flow{fill:none;stroke:#79a7ff;stroke-width:2.3;opacity:.9;marker-end:url(#arrow)}
+      .feedback{fill:none;stroke:#5eead4;stroke-width:2;stroke-dasharray:6 6;opacity:.85;marker-end:url(#arrowGreen)}
+      .layer{fill:#0e1b31;stroke:#243b5c;stroke-width:1.2}
+      .card{fill:#13243d;stroke:#315078;stroke-width:1.1}
+      .cardExt{fill:#102d2a;stroke:#1f9d76;stroke-width:1.1}
+      .cardRoad{fill:#2d2116;stroke:#d97706;stroke-width:1.2;stroke-dasharray:7 5}
+      .artifact{fill:#241b3b;stroke:#7c5cff;stroke-width:1.1}
+    </style>
+  </defs>
+
+  <rect width="1600" height="1160" rx="26" fill="url(#bg)"/>
+  <circle cx="1430" cy="120" r="210" fill="#123e80" opacity=".18"/>
+  <circle cx="120" cy="1040" r="220" fill="#0e766e" opacity=".12"/>
+
+  <text x="70" y="68" class="title">Data Value Market Kit · DataValuer Architecture</text>
+  <text x="70" y="96" class="subtitle">A layered open-source framework for data evaluation, buyer-specific valuation, market mechanisms, and research-scale market simulation.</text>
+
+  <!-- legend -->
+  <g transform="translate(1110 42)">
+    <rect x="0" y="0" width="122" height="28" rx="14" fill="#17365f" stroke="#4b8cff"/>
+    <circle cx="17" cy="14" r="5" fill="#60a5fa"/><text x="30" y="18" class="badge" fill="#dceaff">IMPLEMENTED</text>
+    <rect x="132" y="0" width="116" height="28" rx="14" fill="#12372f" stroke="#34d399"/>
+    <circle cx="149" cy="14" r="5" fill="#34d399"/><text x="162" y="18" class="badge" fill="#d5fff1">EXTENSION API</text>
+    <rect x="258" y="0" width="112" height="28" rx="14" fill="#392617" stroke="#fb923c" stroke-dasharray="5 3"/>
+    <circle cx="275" cy="14" r="5" fill="#fb923c"/><text x="288" y="18" class="badge" fill="#ffead6">ROADMAP</text>
+  </g>
+
+  <!-- left spine -->
+  <g transform="translate(52 138)">
+    <rect width="238" height="932" rx="24" fill="#0a1426" stroke="#223a5d" filter="url(#shadow)"/>
+    <text x="28" y="46" class="layerTitle">Interfaces &amp; Reproducibility</text>
+    <text x="28" y="70" class="body">How users and contributors enter the system.</text>
+
+    <g transform="translate(22 100)">
+      <rect class="card" width="194" height="92" rx="16"/>
+      <text x="18" y="27" class="cardTitle">CLI</text>
+      <text x="18" y="50" class="body">evaluate · value</text>
+      <text x="18" y="69" class="body">price · run</text>
+      <rect x="123" y="14" width="56" height="20" rx="10" fill="#204b83"/><text x="135" y="28" class="badge" fill="#d8e8ff">CORE</text>
+    </g>
+    <g transform="translate(22 208)">
+      <rect class="card" width="194" height="92" rx="16"/>
+      <text x="18" y="27" class="cardTitle">YAML Configs</text>
+      <text x="18" y="50" class="body">Reproducible experiments</text>
+      <text x="18" y="69" class="body">stage-by-stage composition</text>
+    </g>
+    <g transform="translate(22 316)">
+      <rect class="cardExt" width="194" height="102" rx="16"/>
+      <text x="18" y="27" class="cardTitle">Local Plugins</text>
+      <text x="18" y="50" class="body">--plugin-file *.py</text>
+      <text x="18" y="69" class="body">register metric / valuator</text>
+      <text x="18" y="88" class="body">/ mechanism without core edits</text>
+    </g>
+    <g transform="translate(22 434)">
+      <rect class="card" width="194" height="92" rx="16"/>
+      <text x="18" y="27" class="cardTitle">Tests &amp; Makefile</text>
+      <text x="18" y="50" class="body">integration · plugin test</text>
+      <text x="18" y="69" class="body">dev commands · lint</text>
+    </g>
+    <g transform="translate(22 542)">
+      <rect class="card" width="194" height="92" rx="16"/>
+      <text x="18" y="27" class="cardTitle">Docs / GitHub Pages</text>
+      <text x="18" y="50" class="body">case-based README</text>
+      <text x="18" y="69" class="body">architecture · homepage</text>
+    </g>
+
+    <text x="28" y="688" class="layerTitle">Cross-cutting contract</text>
+    <g transform="translate(22 714)">
+      <rect class="cardExt" width="194" height="170" rx="16"/>
+      <text x="18" y="28" class="cardTitle">Registry + Base Classes</text>
+      <text x="18" y="55" class="body">BaseMetric</text>
+      <text x="18" y="78" class="body">BaseValuator</text>
+      <text x="18" y="101" class="body">BaseMarketMechanism</text>
+      <text x="18" y="130" class="small">STABLE EXTENSION POINT</text>
+      <text x="18" y="151" class="body">swap one layer, keep others</text>
+    </g>
+  </g>
+
+  <!-- main layers -->
+  <!-- Data -->
+  <g transform="translate(330 138)">
+    <rect class="layer" width="1218" height="145" rx="22" filter="url(#shadow)"/>
+    <rect x="0" y="0" width="12" height="145" rx="6" fill="url(#blue)"/>
+    <text x="30" y="36" class="layerTitle">01 · Data Product &amp; Manifest Layer</text>
+    <text x="30" y="59" class="body">A lightweight market-facing representation of what is being evaluated and traded.</text>
+
+    <g transform="translate(30 78)"><rect class="card" width="240" height="49" rx="13"/><text x="16" y="22" class="cardTitle">JSONL product manifests</text><text x="16" y="39" class="body">product_id · metadata · fields</text></g>
+    <g transform="translate(286 78)"><rect class="card" width="250" height="49" rx="13"/><text x="16" y="22" class="cardTitle">Modalities</text><text x="16" y="39" class="body">text · image · audio · video · multimodal</text></g>
+    <g transform="translate(552 78)"><rect class="card" width="240" height="49" rx="13"/><text x="16" y="22" class="cardTitle">Preview / reference data</text><text x="16" y="39" class="body">embedding samples for distribution fit</text></g>
+    <g transform="translate(808 78)"><rect class="cardRoad" width="374" height="49" rx="13"/><text x="16" y="22" class="cardTitle">Data adapters</text><text x="16" y="39" class="body">Parquet · object store · SQL/API · streaming</text></g>
+  </g>
+
+  <!-- Evaluation -->
+  <g transform="translate(330 305)">
+    <rect class="layer" width="1218" height="186" rx="22" filter="url(#shadow)"/>
+    <rect x="0" y="0" width="12" height="186" rx="6" fill="url(#green)"/>
+    <text x="30" y="36" class="layerTitle">02 · Evaluation Layer</text>
+    <text x="30" y="59" class="body">Measure reusable properties of the data product before committing to one buyer or one market rule.</text>
+
+    <g transform="translate(30 82)"><rect class="cardExt" width="236" height="76" rx="14"/><text x="16" y="25" class="cardTitle">Metric Registry</text><text x="16" y="47" class="body">BaseMetric · register_metric</text><text x="16" y="65" class="body">modality/source routing</text></g>
+    <g transform="translate(282 82)"><rect class="card" width="255" height="76" rx="14"/><text x="16" y="25" class="cardTitle">Lightweight metrics</text><text x="16" y="47" class="body">lexical · metadata · integrity</text><text x="16" y="65" class="body">portable, cheap, auditable</text></g>
+    <g transform="translate(553 82)"><rect class="card" width="302" height="76" rx="14"/><text x="16" y="25" class="cardTitle">Advanced evaluation</text><text x="16" y="47" class="body">CV · Cleanlab · MMD · LiteLLM judge</text><text x="16" y="65" class="body">optional dependencies / semantic signals</text></g>
+    <g transform="translate(871 82)"><rect class="artifact" width="311" height="76" rx="14" filter="url(#glow)"/><text x="16" y="25" class="cardTitle">Evaluation Vector</text><text x="16" y="47" class="body">normalized reusable quality representation</text><text x="16" y="65" class="small">OUTPUT CONTRACT</text></g>
+  </g>
+
+  <!-- Valuation -->
+  <g transform="translate(330 513)">
+    <rect class="layer" width="1218" height="194" rx="22" filter="url(#shadow)"/>
+    <rect x="0" y="0" width="12" height="194" rx="6" fill="url(#purple)"/>
+    <text x="30" y="36" class="layerTitle">03 · Valuation Layer</text>
+    <text x="30" y="59" class="body">Convert the same evaluation vector into different economic values under buyer, task, rights, and cost contexts.</text>
+
+    <g transform="translate(30 82)"><rect class="cardExt" width="218" height="82" rx="14"/><text x="16" y="25" class="cardTitle">Valuator Registry</text><text x="16" y="47" class="body">BaseValuator</text><text x="16" y="66" class="body">register_valuator</text></g>
+    <g transform="translate(264 82)"><rect class="card" width="226" height="82" rx="14"/><text x="16" y="25" class="cardTitle">Context Model</text><text x="16" y="47" class="body">buyer · task · rights</text><text x="16" y="66" class="body">adoption cost</text></g>
+    <g transform="translate(506 82)"><rect class="card" width="236" height="82" rx="14"/><text x="16" y="25" class="cardTitle">Built-in valuators</text><text x="16" y="47" class="body">weighted_user_task</text><text x="16" y="66" class="body">distribution_preview_value</text></g>
+    <g transform="translate(758 82)"><rect class="cardRoad" width="216" height="82" rx="14"/><text x="16" y="25" class="cardTitle">Research valuators</text><text x="16" y="47" class="body">Shapley · influence</text><text x="16" y="66" class="body">learned / causal value</text></g>
+    <g transform="translate(990 82)"><rect class="cardRoad" width="192" height="82" rx="14" filter="url(#glow)"/><text x="16" y="25" class="cardTitle">LLM Evolution</text><text x="16" y="47" class="body">propose · validate</text><text x="16" y="66" class="body">select · feedback</text></g>
+  </g>
+
+  <!-- Market -->
+  <g transform="translate(330 729)">
+    <rect class="layer" width="1218" height="194" rx="22" filter="url(#shadow)"/>
+    <rect x="0" y="0" width="12" height="194" rx="6" fill="url(#orange)"/>
+    <text x="30" y="36" class="layerTitle">04 · Market &amp; Mechanism Layer</text>
+    <text x="30" y="59" class="body">Combine values, bids, supply, demand, asks, and market constraints to produce allocation and payments.</text>
+
+    <g transform="translate(30 82)"><rect class="cardExt" width="214" height="82" rx="14"/><text x="16" y="25" class="cardTitle">Mechanism Registry</text><text x="16" y="47" class="body">BaseMarketMechanism</text><text x="16" y="66" class="body">register_mechanism</text></g>
+    <g transform="translate(260 82)"><rect class="card" width="220" height="82" rx="14"/><text x="16" y="25" class="cardTitle">Bid Construction</text><text x="16" y="47" class="body">truthful · shaded</text><text x="16" y="66" class="body">explicit bid entries</text></g>
+    <g transform="translate(496 82)"><rect class="card" width="318" height="82" rx="14"/><text x="16" y="25" class="cardTitle">Implemented mechanisms</text><text x="16" y="47" class="body">Posted · First · Second · VCG</text><text x="16" y="66" class="body">McAfee · Menu pricing</text></g>
+    <g transform="translate(830 82)"><rect class="cardExt" width="352" height="82" rx="14"/><text x="16" y="25" class="cardTitle">Research mechanism prototypes</text><text x="16" y="47" class="body">budget procurement · fair-share</text><text x="16" y="66" class="body">no-arbitrage · freshness-aware pricing</text></g>
+  </g>
+
+  <!-- Ecosystem roadmap -->
+  <g transform="translate(330 945)">
+    <rect x="0" y="0" width="1218" height="155" rx="22" fill="#171d29" stroke="#a35a16" stroke-width="1.3" stroke-dasharray="9 6" filter="url(#shadow)"/>
+    <text x="30" y="35" class="layerTitle">05 · Benchmark &amp; Simulation Ecosystem</text>
+    <text x="30" y="58" class="body">The roadmap layer turns the current toolkit into a reproducible research ecosystem around data markets.</text>
+
+    <g transform="translate(30 81)"><rect class="cardRoad" width="218" height="53" rx="13"/><text x="16" y="23" class="cardTitle">Data-in-Market Bench</text><text x="16" y="41" class="body">market-level value / outcomes</text></g>
+    <g transform="translate(262 81)"><rect class="cardRoad" width="226" height="53" rx="13"/><text x="16" y="23" class="cardTitle">Mechanism Benchmark</text><text x="16" y="41" class="body">properties · strategic regret</text></g>
+    <g transform="translate(502 81)"><rect class="cardRoad" width="218" height="53" rx="13"/><text x="16" y="23" class="cardTitle">Market Simulator</text><text x="16" y="41" class="body">buyers · sellers · agents</text></g>
+    <g transform="translate(734 81)"><rect class="cardRoad" width="224" height="53" rx="13"/><text x="16" y="23" class="cardTitle">Long-horizon Trading</text><text x="16" y="41" class="body">stream · freshness · renewal</text></g>
+    <g transform="translate(972 81)"><rect class="cardRoad" width="210" height="53" rx="13"/><text x="16" y="23" class="cardTitle">Research Artifacts</text><text x="16" y="41" class="body">leaderboards · lineage</text></g>
+  </g>
+
+  <!-- main flow arrows -->
+  <path class="flow" d="M940 284 L940 304"/>
+  <path class="flow" d="M940 492 L940 512"/>
+  <path class="flow" d="M940 708 L940 728"/>
+  <path class="flow" d="M940 924 L940 944"/>
+
+  <!-- extension connections -->
+  <path class="feedback" d="M290 500 C320 500, 315 360, 360 360"/>
+  <path class="feedback" d="M290 560 C320 560, 315 575, 360 575"/>
+  <path class="feedback" d="M290 620 C320 620, 315 790, 360 790"/>
+
+  <!-- feedback loop roadmap -> valuation evolution -->
+  <path class="feedback" d="M1425 1040 C1545 1040, 1560 645, 1514 645 C1484 645, 1472 637, 1458 626"/>
+  <text x="1472" y="849" transform="rotate(-90 1472 849)" class="small" fill="#7fffd4">BENCHMARK FEEDBACK LOOP</text>
+
+  <!-- outcome badge -->
+  <g transform="translate(1238 744)">
+    <rect class="artifact" width="270" height="47" rx="14" filter="url(#glow)"/>
+    <text x="15" y="20" class="cardTitle">Market Outcome Contract</text>
+    <text x="15" y="38" class="body">allocation · payments · revenue · welfare</text>
+  </g>
+</svg>

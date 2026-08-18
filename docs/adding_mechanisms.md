@@ -1,12 +1,13 @@
 # Adding Pricing Mechanisms
 
-A pricing mechanism converts values and bids into allocation and payment.
+For the full executable walkthrough, see **README case C3**: [`C3 · Add a Mechanism`](../README.md#case-c3).
 
-Steps:
+A mechanism implements:
 
-1. Subclass `BaseMarketMechanism`.
-2. Register it with `@register_mechanism("pricing.my_mechanism")`.
-3. Define market supply, demand, reserve prices, and bid construction in YAML.
-4. Run `dvmk price`.
+```python
+run(values, bids, supply, demand, market_context) -> PricingResult
+```
 
-Mechanisms should report diagnostics such as individual rationality, revenue, welfare, unallocated products, and budget violations when relevant.
+Every maintained mechanism should report allocation, buyer payments, seller revenue, welfare, and mechanism-specific diagnostics. A research contribution should also state its market assumptions, capacity/demand model, incentive/property claims, and solver complexity.
+
+Use `--plugin-file` for early experiments; move stable mechanisms to `src/dvmk/pricing/mechanisms/` and import them from `import_builtin_mechanisms()`.
