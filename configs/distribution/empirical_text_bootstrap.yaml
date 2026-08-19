@@ -1,0 +1,16 @@
+distribution:
+  id: empirical_text_bootstrap
+  name: local_dataset_empirical_distribution
+  seed: 7
+  output_dir: outputs/demo/empirical_text_bootstrap
+  sources:
+    - id: text
+      provider: dataset.local
+      params:
+        path: examples/data/text.jsonl
+      transforms:
+        - type: bootstrap
+          size: 20
+      split:
+        method: random
+        ratios: {train: 0.8, test: 0.2}

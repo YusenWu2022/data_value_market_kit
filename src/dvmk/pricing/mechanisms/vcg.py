@@ -4,7 +4,12 @@ from collections import defaultdict
 
 from dvmk.pricing.base import BaseMarketMechanism, PricingResult
 from dvmk.pricing.registry import register_mechanism
-from dvmk.pricing.utils import allocation_welfare, brute_force_welfare_maximizer, clean_money, valid_bids
+from dvmk.pricing.utils import (
+    allocation_welfare,
+    brute_force_welfare_maximizer,
+    clean_money,
+    valid_bids,
+)
 
 
 @register_mechanism("pricing.vcg")

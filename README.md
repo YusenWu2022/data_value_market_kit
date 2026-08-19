@@ -1,246 +1,256 @@
-![Data worth pipe](logo.PNG)
+![Data worth pipeline](logo.PNG)
 
 # Data Value Market Kit
 
-**Data Value Market Kit (DVMK)** is an extensible open-source reference implementation for a three-stage data quality, data valuation, and data pricing pipeline:
+Data Value Market Kit (DVMK) is a configuration-first reference implementation for constructing data distributions, evaluating data quality, valuing data for a buyer/task, and determining allocation and payment through a market mechanism.
 
 ```text
-Raw data product
+Dataset catalog / local data / distribution constructor
+  -> Distribution: materialized named sources + provenance manifest
   -> Evaluation: modality-specific metrics -> evaluation vector
-  -> Valuation: user/task-specific utility model -> value scalar
-  -> Pricing: market mechanism + bids + supply-demand -> allocation and payment
+  -> Valuation: buyer/task-specific utility -> value scalar
+  -> Pricing: mechanism + bids + supply/demand -> allocation and payment
 ```
 
-The repository is designed for data marketplaces, data procurement teams, data-centric AI researchers, and platform engineers who need a clean separation between:
+The four layers use file contracts rather than hidden in-process objects. You can therefore run the complete pipeline or start from any intermediate artifact. The former three-stage `evaluation -> valuation -> pricing` workflow remains backward compatible.
 
-1. **Evaluation**: measure the intrinsic quality and usability of a data product without committing to one buyer or one market rule.
-2. **Valuation**: convert the evaluation vector into a value scalar for a specific user, task, right bundle, and adoption cost model.
-3. **Pricing**: run a market mechanism that combines values, bids, supply constraints, demand, reserve prices, and strategic interaction to determine allocation and payment.
+Chinese documentation: [README_CN.md](README_CN.md)
 
-The architecture is inspired by three families of open-source systems. Data quality frameworks such as Great Expectations/GX Core show the value of explicit, documented, reusable data checks. Data valuation frameworks such as OpenDataVal show that valuation algorithms should be modular and benchmarkable. Game and market simulation frameworks such as OpenSpiel show that pricing mechanisms should be treated as explicit game environments rather than hidden post-processing rules.
+## What is included
 
-## Why this repository exists
+- A Python package under `src/dvmk` and the `dvmk` CLI.
+- A data-distribution layer for real datasets, catalog adapters, statistical constructors, dataset shifts, and leakage-safe splits.
+- Built-in evaluation metrics for text, image, audio, video, and multimodal products.
+- Buyer/task-specific valuation functions.
+- Posted-price, auction, VCG-style, menu, procurement, and contribution-aware pricing mechanisms.
+- Registries and repeatable `--plugin-file` loading for all extension types.
+- YAML examples, small JSONL fixtures, tests, and runnable three- and four-stage demos.
 
-Most data quality systems stop at validation reports. Most data valuation systems focus on model contribution scores. Most pricing prototypes mix valuation, bidding, and payment rules in one script. DVMK separates these concerns so that teams can answer three different questions with three different interfaces:
-
-- **Evaluation** asks: *What measurable quality, risk, diversity, alignment, and adaptivity properties does this data product have?*
-- **Valuation** asks: *How much is this evaluated product worth to this buyer in this task context under this license and adoption cost?*
-- **Pricing** asks: *Given values, bids, market supply, demand, and a selected mechanism, who gets the data and how much do they pay?*
-
-The separation makes the repo easy to extend. Adding a new text metric should not require editing auction code. Adding a VCG payment rule should not require changing video quality functions. Adding a new buyer-specific valuation model should not require re-running raw data parsing if an evaluation vector already exists.
-
-## Repository status
-
-This package is a **minimal working reference implementation**. It includes:
-
-- A Python package under `src/dvmk`.
-- A command-line interface: `dvmk evaluate`, `dvmk value`, `dvmk price`, and `dvmk run`.
-- Built-in metrics for text, image, audio, video, and multimodal products.
-- A plugin-style registry for metrics, valuators, and pricing mechanisms.
-- YAML configuration files for all stages.
-- Small JSONL example datasets.
-- An end-to-end demo that produces an evaluation vector, user-specific values, and market payments.
-
-The included metrics are intentionally lightweight so the demo can run without GPU-heavy dependencies. The directory structure is prepared for production metrics such as CLIP/X-CLIP alignment, ffprobe-based video checks, speech quality models, LLM judges, Shapley estimators, influence functions, and game-theoretic mechanism adapters.
+The minimal demo uses only PyYAML. Heavy integrations remain optional.
 
 ## Installation
+
+Run commands from the repository root:
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -e .
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev]"
+dvmk --help
 ```
 
-The minimal demo only requires the dependencies listed in `pyproject.toml`. Optional production integrations can be added later, for example `opencv-python`, `torch`, `transformers`, `librosa`, `soundfile`, `great_expectations`, `opendataval`, `nashpy`, or `open_spiel`.
+Windows PowerShell activation is `.venv\Scripts\Activate.ps1`.
 
-## Quickstart
-
-Run the complete demo:
+Optional extras:
 
 ```bash
-dvmk run --config configs/pipeline/minimal_end_to_end.yaml
+python -m pip install -e ".[video]"    # OpenCV/scikit-image/video tooling
+python -m pip install -e ".[dataops]"  # pandas/scikit-learn/cleanlab
+python -m pip install -e ".[datasets]" # Hugging Face Datasets adapter
+python -m pip install -e ".[llm]"      # LiteLLM judge
+python -m pip install -e ".[all]"      # all optional integrations
 ```
 
-Or run each stage separately:
+## Quickstart: four stages
+
+Run the distribution-aware pipeline:
 
 ```bash
-# 1. Evaluate a multimodal sample product.
+dvmk run --config configs/pipeline/distribution_end_to_end.yaml
+```
+
+It writes:
+
+```text
+outputs/distribution_demo/
+├── distribution/
+│   ├── distribution_manifest.json
+│   └── *.jsonl
+├── evaluation/
+│   ├── evaluation_vector.json
+│   └── metric_results.json
+├── valuation/value_results.json
+├── pricing/payments.json
+└── reports/report.md
+```
+
+Run the same stages separately:
+
+```bash
+# 1. Materialize named data sources and their provenance.
+dvmk distribute \
+  --config configs/distribution/minimal_multimodal.yaml \
+  --output outputs/demo/distribution
+
+# 2. Evaluate sources from the distribution manifest.
 dvmk evaluate \
   --config configs/evaluation/multimodal_minimal.yaml \
+  --distribution-manifest outputs/demo/distribution/distribution_manifest.json \
   --output outputs/demo/evaluation
 
-# 2. Convert the evaluation vector into buyer/task-specific values.
+# 3. Convert the evaluation vector into buyer/task-specific values.
 dvmk value \
   --config configs/valuation/minimal_user_task_value.yaml \
   --eval-vector outputs/demo/evaluation/evaluation_vector.json \
   --output outputs/demo/valuation
 
-# 3. Run a market mechanism and compute payments.
+# 4. Allocate the product and calculate payments.
 dvmk price \
   --config configs/pricing/second_price_market.yaml \
   --values outputs/demo/valuation/value_results.json \
   --output outputs/demo/pricing
 ```
 
-Expected output:
-
-```text
-outputs/demo/
-├── evaluation/evaluation_vector.json
-├── valuation/value_results.json
-├── pricing/payments.json
-└── reports/report.md
-```
-
-## Only run single-media evaluation
-
-pip install -e ".[video]"
-
-PYTHONPATH=src python -m dvmk.cli evaluate \
-  --config configs/evaluation/video_cv_quality.yaml \
-  --output outputs/demo/video_evaluation
-
-## Conceptual model
-
-### Data product
-
-A data product is the sellable unit in the market. It may be a raw dataset, a processed package, a streaming source, a set of API query rights, a preview sample, a labeled video pack, a text corpus, or a multimodal training product. In this minimal repo, a product is represented by a manifest file and metadata fields.
-
-### Evaluation vector
-
-An evaluation vector is a dictionary of normalized metric scores, typically in `[0, 1]`. It is not a price and it is not a buyer-specific value. It is a reusable quality representation.
-
-Example:
-
-```json
-{
-  "format_validity": 0.95,
-  "safety_compliance": 0.90,
-  "annotation_quality": 0.82,
-  "semantic_consistency": 0.78,
-  "diversity": 0.70,
-  "model_adaptivity": 0.80
-}
-```
-
-### Valuation result
-
-A valuation function receives an evaluation vector plus user/task context. It returns a monetary or utility-like scalar. Two buyers may assign different values to the same product because their tasks, existing data, risk tolerance, right bundles, and adoption costs differ.
-
-### Pricing result
-
-A pricing mechanism receives values, bids, supply, demand, and mechanism parameters. It returns allocation and payment. The mechanism can be a posted price, first-price auction, second-price auction, VCG-style mechanism, menu pricing rule, Stackelberg procurement model, or supply-demand clearing rule.
-
-## Built-in minimal metrics
-
-The repository includes one lightweight code example for each modality directory:
-
-| Modality | File | Metric | Purpose |
-|---|---|---|---|
-| Text | `src/dvmk/evaluation/text/lexical_diversity.py` | lexical diversity | Measures token variety in a text corpus. |
-| Image | `src/dvmk/evaluation/image/metadata_quality.py` | image metadata quality | Checks whether image records have usable width/height/format metadata. |
-| Audio | `src/dvmk/evaluation/audio/metadata_quality.py` | audio metadata quality | Checks duration, sampling rate, format, and channel metadata. |
-| Video | `src/dvmk/evaluation/video/motion_metadata.py` | video motion metadata | Approximates usable video value from duration, fps, resolution, and motion score metadata. |
-| Multimodal | `src/dvmk/evaluation/multimodal/package_integrity.py` | package integrity | Checks whether required modalities are present for each product item. |
-
-The examples are intentionally simple and inspect JSONL metadata rather than raw media files. This makes the minimal repo runnable everywhere while preserving the same interface that heavier production metrics would use.
-
-## Extension design
-
-### Add a new metric
-
-Create a Python file under a modality directory or under `plugins/evaluation/`:
-
-```python
-from dvmk.evaluation.base import BaseMetric, MetricResult
-from dvmk.evaluation.registry import register_metric
-
-@register_metric("text.my_metric")
-class MyMetric(BaseMetric):
-    name = "text.my_metric"
-    modality = "text"
-    dimension = "custom"
-
-    def compute(self, data, metadata=None, context=None):
-        return MetricResult(
-            name=self.name,
-            value=1.0,
-            level="dataset",
-            modality=self.modality,
-            dimension=self.dimension,
-            details={},
-            artifacts={},
-        )
-```
-
-Then reference it in YAML:
-
-```yaml
-metrics:
-  - name: text.my_metric
-    params: {}
-```
-
-### Add a new valuation function
-
-Subclass `BaseValuator`, register it with `@register_valuator`, and reference it in a valuation YAML file.
-
-### Add a new pricing mechanism
-
-Subclass `BaseMarketMechanism`, register it with `@register_mechanism`, and reference it in a pricing YAML file.
-
-## Configuration-first workflow
-
-All stages are configured through YAML. This makes experiments reproducible and easy to compare:
-
-- `configs/evaluation/*.yaml` defines which metric functions are used.
-- `configs/valuation/*.yaml` defines buyer profiles, task weights, right multipliers, and value functions.
-- `configs/pricing/*.yaml` defines bids, supply, reserve prices, and payment rules.
-- `configs/pipeline/*.yaml` composes the full run.
-
-## LLM usage policy in this repo
-
-LLM-based judging is useful for tasks such as semantic alignment, safety context review, event completeness, and task-specific suitability. DVMK treats LLM judges as optional evaluators, not as a mandatory dependency. A production deployment should use a staged workflow:
-
-1. Cheap rules and metadata checks for full-batch filtering.
-2. Small models for alignment, safety, motion, classification, and duplicate detection.
-3. LLM or multimodal-LLM judges only for high-risk, high-value, or ambiguous samples.
-
-This design controls cost and keeps the evaluation vector auditable.
-
-## Minimal end-to-end pipeline
-
-The default pipeline uses:
-
-- Five evaluation metrics: one each for text, image, audio, video, and multimodal package integrity.
-- One valuation function: a weighted, rights-adjusted, cost-adjusted user/task value function.
-- One pricing mechanism: a multi-product second-price market.
-
-Run:
+The original three-stage demo still works:
 
 ```bash
 dvmk run --config configs/pipeline/minimal_end_to_end.yaml
 ```
 
-The generated report explains how each stage was computed.
+## Distribution layer
 
-## Development
+The distribution layer accepts real datasets or distribution constructors, applies ordered shifts, creates named splits, and writes a portable manifest. Evaluation resolves JSONL paths relative to the manifest and verifies record counts and SHA-256 digests by default.
+
+### Providers
+
+| Provider | Purpose | Dependency |
+|---|---|---|
+| `dataset.local` | Disk or HTTP(S) JSONL, JSON, CSV, TSV, or text | core |
+| `dataset.huggingface` | Hugging Face Hub/local builders, revisions, splits, streaming | `.[datasets]` |
+| `dataset.sklearn` | Bundled sklearn datasets and OpenML | `.[dataops]` |
+| `synthetic.parametric` | Statistical fields, correlated Gaussian groups, target relationships | core |
+| `synthetic.sklearn` | Classification, regression, blobs, moons, and circles | `.[dataops]` |
+
+Built-in parametric fields include categorical, Bernoulli, uniform, integer, normal, lognormal, exponential, beta, gamma, triangular, Poisson, sequence, UUID, and constants.
+
+### Distribution shifts and splits
+
+Transforms include filtering, sampling/bootstrap, label shift, covariate shift, missingness, measurement noise, label/concept noise, shuffling, and duplication. Splits include IID/random, stratified, group/domain, temporal/stream, and provider-defined splits.
+
+Run the dependency-free shifted synthetic example:
 
 ```bash
-pip install -e .[dev]
-pytest
-ruff check src tests
+dvmk distribute \
+  --config configs/distribution/synthetic_shifted_tabular.yaml \
+  --output outputs/demo/synthetic_distribution
 ```
 
-## Roadmap
+Other executable examples are `empirical_text_bootstrap.yaml`, `sklearn_iris.yaml`, and `huggingface_local_json.yaml` under `configs/distribution/`. The latter two require their documented extras.
 
-- Production video metrics: ffprobe, PySceneDetect, optical flow, tracking, CLIP/X-CLIP alignment, watermark and privacy detection.
-- Production audio metrics: ffprobe/soundfile, SNR, DNSMOS, ASR alignment, diarization error rate.
-- Production text metrics: PPL, MinHash/SimHash duplicate detection, factuality, NLI label consistency, PII detection.
-- Valuation algorithms: Shapley, influence functions, distribution-distance valuation, fairshare-style contribution scores.
-- Pricing mechanisms: VCG, menu pricing, Stackelberg procurement, derivative-aware no-arbitrage pricing, repeated-market simulation.
-- Benchmark adapters: OpenDataVal-style valuation benchmark and DataPerf-style data-centric leaderboard reports.
+The implementation and survey of practices from Hugging Face Datasets, OpenML/scikit-learn, WILDS, DomainBed, Avalanche, and SDV are documented in [the distribution package guide](src/dvmk/distribution/README.md).
+
+## Layer contracts
+
+| Layer | Input | Main output | Next consumer |
+|---|---|---|---|
+| Distribution | dataset/provider YAML | `distribution_manifest.json` + JSONL | Evaluation |
+| Evaluation | direct JSONL and/or distribution manifest | `evaluation_vector.json` | Valuation |
+| Valuation | evaluation vector + buyer/task/rights/cost YAML | `value_results.json` | Pricing |
+| Pricing | values + bid/supply/demand/mechanism YAML | `payments.json` | Application/reporting |
+
+### Evaluation vector
+
+An evaluation vector contains reusable quality scores, not a price and not a buyer-specific value:
+
+```json
+{
+  "product_id": "demo_multimodal_pack",
+  "metrics": {
+    "text_diversity": 0.70,
+    "image_format_quality": 0.95,
+    "multimodal_integrity": 1.0
+  }
+}
+```
+
+### Valuation result
+
+A valuator combines the vector with buyer/task weights, right bundles, multipliers, and adoption cost. Different buyers can assign different values to the same evaluated product.
+
+### Pricing result
+
+A mechanism receives values, bids, supply, demand, and mechanism parameters. It returns allocation, buyer payments, seller revenue, welfare, and diagnostics.
+
+## Built-in minimal evaluation metrics
+
+| Modality | Metric | Purpose |
+|---|---|---|
+| Text | `text.lexical_diversity` | Token variety in a text corpus. |
+| Image | `image.metadata_quality` | Width, height, and format metadata. |
+| Audio | `audio.metadata_quality` | Duration, sample rate, format, and channels. |
+| Video | `video.motion_metadata` | Duration, fps, resolution, and motion metadata. |
+| Multimodal | `multimodal.package_integrity` | Presence of required modalities. |
+
+Additional optional metrics cover Cleanlab label issues, embedding MMD, LiteLLM judging, and raw-video analysis. See [evaluation documentation](src/dvmk/evaluation/README.md).
+
+## Local plugins
+
+`--plugin-file` is repeatable and works with `distribute`, `evaluate`, `value`, `price`, and `run`.
+
+Distribution plugin:
+
+```bash
+dvmk distribute \
+  --plugin-file plugins/distribution/example.py \
+  --config configs/distribution/plugin_random.yaml \
+  --output outputs/demo/plugin_distribution
+```
+
+Evaluation plugin:
+
+```bash
+dvmk evaluate \
+  --plugin-file plugins/evaluation/custom_text_metric.py \
+  --config configs/evaluation/plugin_text_count.yaml \
+  --output outputs/demo/plugin_evaluation
+```
+
+Valuation plugin (run the quickstart evaluation command first):
+
+```bash
+dvmk value \
+  --plugin-file plugins/valuation/task_fit_bonus.py \
+  --config configs/valuation/plugin_task_fit_bonus.yaml \
+  --eval-vector outputs/demo/evaluation/evaluation_vector.json \
+  --output outputs/demo/plugin_valuation
+```
+
+Pricing plugin (run the quickstart valuation command first):
+
+```bash
+dvmk price \
+  --plugin-file plugins/pricing/simple_posted_price.py \
+  --config configs/pricing/plugin_simple_posted_price.yaml \
+  --values outputs/demo/valuation/value_results.json \
+  --output outputs/demo/plugin_pricing
+```
+
+See [plugins/README.md](plugins/README.md) for the extension contract.
+
+## Add a built-in component
+
+- Distribution provider: subclass `BaseDistribution`, return `DistributionBatch`, register with `register_distribution`, and add the import in `distribution/registry.py`.
+- Evaluation metric: subclass `BaseMetric`, return `MetricResult`, and register with `register_metric`.
+- Valuator: subclass `BaseValuator`, return `ValueResult`, and register with `register_valuator`.
+- Pricing mechanism: subclass `BaseMarketMechanism`, return `PricingResult`, and register with `register_mechanism`.
+
+Every component is selected by name from YAML. Adding one layer's component does not require editing the algorithms in another layer.
+
+## Development and verification
+
+```bash
+python -m pip install -e ".[dev]"
+pytest -q
+ruff check src tests plugins
+```
+
+The test suite covers the legacy pipeline, the four-stage pipeline, deterministic construction, manifest integrity, real-dataset materialization, group/time splits, shifted synthetic data, and plugin loading.
+
+## Data governance
+
+DVMK does not redistribute third-party catalog datasets. Before downloading, transforming, evaluating, or pricing data, verify its license, access terms, consent basis, privacy/security requirements, retention policy, and whether resale or derived distribution is allowed. A reproducible manifest is provenance evidence, not legal authorization.
 
 ## License
 
-MIT License. See `LICENSE`.
+MIT License. See [LICENSE](LICENSE).

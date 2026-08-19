@@ -5,14 +5,22 @@ flowchart TB
     classDef artifact fill:#F5F3FF,stroke:#8B5CF6,color:#3B276A,stroke-width:1.5px;
 
     subgraph UI["Interfaces & Reproducibility"]
-      CLI["CLI\ndvmk evaluate / value / price / run"]:::implemented
+      CLI["CLI\ndistribute / evaluate / value / price / run"]:::implemented
       CFG["YAML experiment configs"]:::implemented
       PLUG["Local plugin loader\n--plugin-file"]:::extension
       TEST["Tests · Makefile · docs"]:::implemented
     end
 
-    subgraph DATA["Data Product & Manifest Layer"]
-      MAN["JSONL manifests\nproduct_id · metadata · fields"]:::implemented
+    subgraph DIST["Data Distribution Layer"]
+      DR["Provider Registry + BaseDistribution"]:::extension
+      REAL["Local · HTTP · Hugging Face\nscikit-learn · OpenML"]:::implemented
+      SYN["Parametric · correlated fields\nsklearn generators"]:::implemented
+      SHIFT["Shift transforms\nIID · group · temporal · predefined splits"]:::implemented
+      DM["Distribution Manifest\nprovenance · count · SHA-256"]:::artifact
+    end
+
+    subgraph DATA["Data Product Layer"]
+      MAN["Named JSONL sources\nproduct_id · metadata · fields"]:::implemented
       MOD["Text · Image · Audio · Video · Multimodal"]:::implemented
       PRE["Preview / reference embeddings"]:::implemented
       ADP["Parquet · object store · streaming adapters"]:::roadmap
@@ -53,8 +61,9 @@ flowchart TB
       LEAD["Property checks · leaderboards · lineage"]:::roadmap
     end
 
-    CLI --> MAN
-    CFG --> MAN
+    CLI --> DR
+    CFG --> DR
+    PLUG -.registers.-> DR
     PLUG -.registers.-> ER
     PLUG -.registers.-> VR
     PLUG -.registers.-> MR
@@ -62,6 +71,13 @@ flowchart TB
     TEST -.validates.-> VAL
     TEST -.validates.-> MKT
 
+    TEST -.validates.-> DIST
+    DR --> REAL
+    DR --> SYN
+    REAL --> SHIFT
+    SYN --> SHIFT
+    SHIFT --> DM
+    DM --> MAN
     MAN --> BASIC
     MOD --> ADV
     PRE --> ADV

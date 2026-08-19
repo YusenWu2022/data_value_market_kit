@@ -1,4 +1,3 @@
-from collections import Counter
 from dvmk.evaluation.base import BaseMetric, MetricResult
 from dvmk.evaluation.registry import register_metric
 

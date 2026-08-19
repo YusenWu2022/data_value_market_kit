@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="description" content="Data Value Market Kit: an extensible framework for data evaluation, buyer-specific valuation, pricing mechanisms, and data-market research." />
+  <meta name="description" content="Data Value Market Kit: reproducible data distributions, evaluation, buyer-specific valuation, and pricing mechanisms." />
   <title>Data Value Market Kit · DVMK</title>
   <link rel="stylesheet" href="./assets/site.css" />
 </head>
@@ -24,8 +24,8 @@
 <header class="hero">
   <div class="wrap">
     <div class="eyebrow">Open-source data market research framework</div>
-    <h1>Evaluate data. Value it for a buyer. Put it into a market.</h1>
-    <p class="lead">DVMK 把数据质量评估、buyer/task-specific 估值和市场机制拆成可替换的独立层，让研究者可以固定其他环节，只比较自己真正关心的 metric、valuation function 或 mechanism。</p>
+    <h1>Build distributions. Evaluate data. Value it. Put it into a market.</h1>
+    <p class="lead">DVMK 把数据分布构造、质量评估、buyer/task-specific 估值和市场机制拆成可替换的独立层，并用可复现 manifest 连接各层。</p>
     <div class="actions">
       <a class="btn primary" href="https://github.com/YusenWu2022/data_value_market_kit/blob/main/README.md">Open case-based README</a>
       <a class="btn" href="https://github.com/YusenWu2022/data_value_market_kit">GitHub Repository</a>
@@ -44,15 +44,15 @@
 <main>
 <section id="pipeline">
   <div class="wrap">
-    <h2>One pipeline, three replaceable research layers</h2>
-    <p class="section-intro">每一层有清晰的输入输出 contract。Evaluation 可以单独复用；Valuation 可以接外部 evaluation vector；Pricing 可以接外部 values。</p>
+    <h2>One pipeline, four replaceable research layers</h2>
+    <p class="section-intro">Distribution 可从真实数据或构造函数生成可审计输入；其余三层继续支持直接接入已有中间产物。</p>
     <div class="flow">
-      <div class="node">Data Product<br/>JSONL / manifest</div><div class="arrow">→</div>
+      <div class="node">Distribution<br/>dataset / constructor</div><div class="arrow">→</div>
       <div class="node">Evaluation<br/>quality &amp; fit metrics</div><div class="arrow">→</div>
       <div class="node">Valuation<br/>buyer · task · rights</div><div class="arrow">→</div>
       <div class="node">Market<br/>allocation · payment</div>
     </div>
-    <pre><code>dvmk run --config configs/pipeline/minimal_end_to_end.yaml</code></pre>
+    <pre><code>dvmk run --config configs/pipeline/distribution_end_to_end.yaml</code></pre>
   </div>
 </section>
 
@@ -61,12 +61,12 @@
     <h2>Start from the case you actually need</h2>
     <p class="section-intro">完整逐步命令、示例 YAML、输入输出检查方式都在 README；主页只保留任务地图。</p>
     <div class="grid">
-      <article class="card"><span class="tag impl">USER</span><h3>Run the full demo</h3><p>从多模态 manifest 出发，生成 evaluation vector、buyer values、allocation 和 payments。</p><a href="https://github.com/YusenWu2022/data_value_market_kit/blob/main/README.md#case-u1">U1 · End-to-end →</a></article>
-      <article class="card"><span class="tag impl">USER</span><h3>Bring your own data</h3><p>把自己的 JSONL manifest 接到现有 metric，不需要重写 valuation 或 pricing。</p><a href="https://github.com/YusenWu2022/data_value_market_kit/blob/main/README.md#case-u3">U3 · Own data →</a></article>
-      <article class="card"><span class="tag impl">USER</span><h3>Compare mechanisms</h3><p>固定一组 buyer values，比较 Posted、First-price、Second-price、VCG、McAfee 和 Menu pricing。</p><a href="https://github.com/YusenWu2022/data_value_market_kit/blob/main/README.md#case-u7">U7 · Mechanism compare →</a></article>
-      <article class="card"><span class="tag ext">CONTRIBUTOR</span><h3>Add a metric</h3><p>先用 --plugin-file 快速验证，再决定是否迁移到 built-in registry。</p><a href="https://github.com/YusenWu2022/data_value_market_kit/blob/main/README.md#case-c1">C1 · New metric →</a></article>
-      <article class="card"><span class="tag ext">CONTRIBUTOR</span><h3>Add a valuator</h3><p>实现 BaseValuator，把 evaluation vector 映射成 buyer/task-specific value。</p><a href="https://github.com/YusenWu2022/data_value_market_kit/blob/main/README.md#case-c2">C2 · New valuator →</a></article>
-      <article class="card"><span class="tag ext">CONTRIBUTOR</span><h3>Add a mechanism</h3><p>实现统一 market interface，并报告 allocation、payments、revenue、welfare 和 diagnostics。</p><a href="https://github.com/YusenWu2022/data_value_market_kit/blob/main/README.md#case-c3">C3 · New mechanism →</a></article>
+      <article class="card"><span class="tag impl">USER</span><h3>Run the full demo</h3><p>物化多模态分布，生成 evaluation vector、buyer values、allocation 和 payments。</p><a href="https://github.com/YusenWu2022/data_value_market_kit/blob/main/README.md#quickstart-four-stages">Four-stage quickstart →</a></article>
+      <article class="card"><span class="tag impl">USER</span><h3>Build distributions</h3><p>接入本地、Hugging Face、OpenML 或合成构造器，并生成 shift-aware splits。</p><a href="https://github.com/YusenWu2022/data_value_market_kit/blob/main/README.md#distribution-layer">Distribution layer →</a></article>
+      <article class="card"><span class="tag impl">USER</span><h3>Bring your own data</h3><p>把自己的 JSONL 或 distribution manifest 接到现有 metric。</p><a href="https://github.com/YusenWu2022/data_value_market_kit/blob/main/README.md#layer-contracts">Layer contracts →</a></article>
+      <article class="card"><span class="tag ext">CONTRIBUTOR</span><h3>Add a provider</h3><p>实现 BaseDistribution，把新的真实来源或构造器接入统一 manifest。</p><a href="https://github.com/YusenWu2022/data_value_market_kit/blob/main/src/dvmk/distribution/README.md">Provider guide →</a></article>
+      <article class="card"><span class="tag ext">CONTRIBUTOR</span><h3>Add algorithms</h3><p>实现 metric、valuator 或 mechanism，并用 registry 和 YAML 组合。</p><a href="https://github.com/YusenWu2022/data_value_market_kit/blob/main/README.md#add-a-built-in-component">Extension guide →</a></article>
+      <article class="card"><span class="tag ext">CONTRIBUTOR</span><h3>Use local plugins</h3><p>先用 --plugin-file 快速验证，再决定是否迁移到 built-in registry。</p><a href="https://github.com/YusenWu2022/data_value_market_kit/blob/main/README.md#local-plugins">Plugin guide →</a></article>
     </div>
   </div>
 </section>
@@ -87,8 +87,8 @@
       <article class="card"><span class="tag ext">FAST PATH</span><h3>Local plugin</h3><p>把一个 Python 文件放在 plugins/，用 decorator 注册，然后通过 <code>--plugin-file</code> 加载。</p><pre><code>dvmk evaluate \
  --plugin-file plugins/evaluation/custom_text_metric.py \
  --config configs/evaluation/plugin_text_count.yaml</code></pre></article>
-      <article class="card"><span class="tag impl">CORE PATH</span><h3>Built-in component</h3><p>成熟组件放进 src/dvmk 对应层，加入 import_builtin_*()，同时补 config、test 和文档。</p><a href="https://github.com/YusenWu2022/data_value_market_kit/blob/main/README.md#case-c7">Contributor checklist →</a></article>
-      <article class="card"><span class="tag impl">REPRODUCIBILITY</span><h3>Experiment contribution</h3><p>一个 benchmark case 同时提交输入准备、三层 config、关键 assertions 和一条最小复现命令。</p><a href="https://github.com/YusenWu2022/data_value_market_kit/blob/main/README.md#case-c6">Experiment case →</a></article>
+      <article class="card"><span class="tag impl">CORE PATH</span><h3>Built-in component</h3><p>成熟组件放进 src/dvmk 对应层，加入 import_builtin_*()，同时补 config、test 和文档。</p><a href="https://github.com/YusenWu2022/data_value_market_kit/blob/main/README.md#add-a-built-in-component">Contributor checklist →</a></article>
+      <article class="card"><span class="tag impl">REPRODUCIBILITY</span><h3>Experiment contribution</h3><p>一个 benchmark case 同时提交输入准备、四层 config、关键 assertions 和一条最小复现命令。</p><a href="https://github.com/YusenWu2022/data_value_market_kit/blob/main/README.md#development-and-verification">Verification →</a></article>
     </div>
   </div>
 </section>

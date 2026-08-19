@@ -4,7 +4,8 @@ import json
 from typing import Any, Dict, List
 
 from dvmk.core.config import load_yaml
-from dvmk.core.io import write_json, ensure_dir
+from dvmk.core.io import ensure_dir, write_json
+
 from .base import Bid
 from .registry import get_mechanism, import_builtin_mechanisms
 
@@ -82,5 +83,8 @@ def run_pricing(config_path: str, values_path: str, output_dir: str | None = Non
 
     payload = result.to_dict()
     payload["bids"] = [b.__dict__ for b in bids]
+    payload["product_id"] = value_payload.get("product_id")
+    if value_payload.get("distribution_id") is not None:
+        payload["distribution_id"] = value_payload["distribution_id"]
     write_json(out_dir / "payments.json", payload)
     return payload

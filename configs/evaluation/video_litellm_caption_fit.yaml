@@ -26,4 +26,4 @@ evaluation:
           caption: {caption}
 
           Return JSON only:
-          {"score": <a number from 0 to 1>, "reason": "<short reason>"}
+          {{"score": <a number from 0 to 1>, "reason": "<short reason>"}}

@@ -1,5 +1,6 @@
 from dvmk.core.config import load_yaml
-from dvmk.core.io import write_json, ensure_dir
+from dvmk.core.io import ensure_dir, write_json
+
 from .registry import get_valuator, import_builtin_valuators
 
 
@@ -7,9 +8,12 @@ def run_valuation(config_path: str, eval_vector_path: str, output_dir: str | Non
     import_builtin_valuators()
     config = load_yaml(config_path)["valuation"]
     out_dir = ensure_dir(output_dir or config.get("output_dir", "outputs/valuation"))
-    eval_payload = load_yaml(eval_vector_path) if str(eval_vector_path).endswith(('.yaml','.yml')) else None
+    eval_payload = (
+        load_yaml(eval_vector_path) if str(eval_vector_path).endswith((".yaml", ".yml")) else None
+    )
     if eval_payload is None:
         import json
+
         with open(eval_vector_path, "r", encoding="utf-8") as f:
             eval_payload = json.load(f)
     vector = eval_payload["metrics"]
@@ -34,5 +38,9 @@ def run_valuation(config_path: str, eval_vector_path: str, output_dir: str | Non
             results.append(res.to_dict())
 
     payload = {"product_id": product_id, "values": results}
+    if eval_payload.get("distribution_id") is not None:
+        payload["distribution_id"] = eval_payload["distribution_id"]
+    if eval_payload.get("evaluation_name") is not None:
+        payload["evaluation_name"] = eval_payload["evaluation_name"]
     write_json(out_dir / "value_results.json", payload)
     return payload

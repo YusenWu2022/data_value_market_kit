@@ -1,0 +1,35 @@
+distribution:
+  id: synthetic_credit_shift
+  name: parametric_credit_with_domain_split
+  seed: 42
+  output_dir: outputs/demo/synthetic_distribution
+  sources:
+    - id: credit
+      provider: synthetic.parametric
+      params:
+        num_rows: 200
+        fields:
+          record_id: {distribution: sequence, start: 1}
+          region:
+            distribution: categorical
+            values: [north, south, east, west]
+            weights: [0.35, 0.25, 0.20, 0.20]
+          age: {distribution: normal, mean: 40, std: 12}
+          income: {distribution: lognormal, mean: 10.7, sigma: 0.45}
+          utilization: {distribution: beta, alpha: 2, beta: 5}
+        relationships:
+          - target: defaulted
+            type: logistic
+            weights: {utilization: 4.0, income: -0.00001}
+            bias: -1.0
+      transforms:
+        - type: missingness
+          fields: [income]
+          probability: 0.03
+        - type: label_noise
+          field: defaulted
+          probability: 0.02
+      split:
+        method: stratified
+        field: defaulted
+        ratios: {train: 0.7, validation: 0.15, test: 0.15}
