@@ -9,13 +9,12 @@ from dvmk.core.deps import ensure_import
 from dvmk.evaluation.base import BaseMetric, MetricResult
 from dvmk.evaluation.registry import register_metric
 from dvmk.evaluation.video.io_utils import (
+    clip01,
     iter_sampled_frames,
     resolve_video_path,
     safe_float,
     sample_records,
-    clip01,
 )
-
 
 PII_PATTERNS = [
     re.compile(r"\b\d{3}[- ]?\d{3}[- ]?\d{4}\b"),

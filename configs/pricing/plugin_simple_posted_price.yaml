@@ -1,0 +1,9 @@
+pricing:
+  name: plugin_simple_posted_price
+  output_dir: outputs/demo/plugin_pricing
+  mechanism:
+    name: plugin.pricing.simple_posted_price
+    params: {price: 1000.0}
+  bids: {mode: truthful}
+  supply: {demo_multimodal_pack: 1}
+  demand: {buyer_text_video_lab: 1, buyer_general_ai_team: 1}

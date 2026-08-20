@@ -1,0 +1,22 @@
+pricing:
+  name: proportional_share_procurement_demo
+  output_dir: outputs/demo/pricing_procurement
+
+  mechanism:
+    name: pricing.proportional_share_procurement
+    params:
+      budget: 10000
+      value_field: contribution
+
+  bids:
+    mode: truthful
+
+  supply: {}
+  demand: {}
+  market_context:
+    asks:
+      training_records:
+        - {seller_id: supplier_a, ask_price: 1200, contribution: 0.30}
+        - {seller_id: supplier_b, ask_price: 1800, contribution: 0.40}
+        - {seller_id: supplier_c, ask_price: 3200, contribution: 0.20}
+        - {seller_id: supplier_d, ask_price: 900, contribution: 0.12}

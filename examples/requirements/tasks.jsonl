@@ -1,0 +1,2 @@
+{"record_type":"task","task_id":"high_accuracy_training","task_multiplier":1.2}
+{"record_type":"task","task_id":"coverage_analysis","task_multiplier":0.9,"user_ids":["buyer_research"]}

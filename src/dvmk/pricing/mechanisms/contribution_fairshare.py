@@ -4,7 +4,7 @@ from collections import defaultdict
 
 from dvmk.pricing.base import BaseMarketMechanism, PricingResult
 from dvmk.pricing.registry import register_mechanism
-from dvmk.pricing.utils import capacity_of, clean_money, group_by_product, value_of, valid_bids
+from dvmk.pricing.utils import capacity_of, clean_money, group_by_product, valid_bids, value_of
 
 
 @register_mechanism("pricing.contribution_fairshare")

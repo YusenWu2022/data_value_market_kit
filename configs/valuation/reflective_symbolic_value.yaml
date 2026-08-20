@@ -1,0 +1,27 @@
+valuation:
+  name: reflective_symbolic_value
+  output_dir: outputs/demo/reflective_symbolic_value
+
+  requirements:
+    - path: ../../examples/requirements/buyers.csv
+    - path: ../../examples/requirements/tasks.jsonl
+    - path: ../../examples/requirements/preferences.yaml
+
+  value_function:
+    name: valuation.reflective_symbolic
+    params:
+      base_price: 20000
+      currency: USD
+      degree: 2
+      max_terms: 20
+      learning_rate: 0.04
+      steps: 600
+      l1: 0.002
+      l2: 0.01
+      reflection_rounds: 3
+      reflection_mode: rules
+      output_transform: sigmoid
+      monotonicity:
+        accuracy: increasing
+        coverage: increasing
+        freshness: increasing

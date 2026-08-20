@@ -1,0 +1,36 @@
+pricing:
+  name: core_selecting_package_demo
+  output_dir: outputs/demo/pricing_core_selecting
+
+  mechanism:
+    name: pricing.core_selecting_auction
+    params:
+      max_package_bids: 20
+      max_buyers: 10
+
+  bids:
+    mode: truthful
+
+  supply:
+    image_labels: 1
+    text_corpus: 1
+
+  demand:
+    bundle_buyer: 1
+    vision_buyer: 1
+    language_buyer: 1
+
+  market_context:
+    package_bids:
+      - bid_id: both_modalities
+        buyer_id: bundle_buyer
+        items: [image_labels, text_corpus]
+        bid_value: 10000
+      - bid_id: image_only
+        buyer_id: vision_buyer
+        items: [image_labels]
+        bid_value: 7000
+      - bid_id: text_only
+        buyer_id: language_buyer
+        items: [text_corpus]
+        bid_value: 7000

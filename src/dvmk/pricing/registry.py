@@ -1,4 +1,5 @@
 from typing import Dict, Type
+
 from .base import BaseMarketMechanism
 
 MECHANISM_REGISTRY: Dict[str, Type[BaseMarketMechanism]] = {}
@@ -22,15 +23,19 @@ def get_mechanism(name: str) -> Type[BaseMarketMechanism]:
 
 def import_builtin_mechanisms() -> None:
     # Import modules for registration side effects.
-    from dvmk.pricing.mechanisms import posted_price  # noqa: F401
-    from dvmk.pricing.mechanisms import first_price_auction  # noqa: F401
-    from dvmk.pricing.mechanisms import second_price_market  # noqa: F401
-    from dvmk.pricing.mechanisms import vcg  # noqa: F401
-    from dvmk.pricing.mechanisms import mcafee_double_auction  # noqa: F401
-    from dvmk.pricing.mechanisms import menu_pricing  # noqa: F401
-
-    from dvmk.pricing.mechanisms import externality_vcg  # noqa: F401
-    from dvmk.pricing.mechanisms import budget_procurement  # noqa: F401
-    from dvmk.pricing.mechanisms import contribution_fairshare  # noqa: F401
-    from dvmk.pricing.mechanisms import no_arbitrage_projection  # noqa: F401
-    from dvmk.pricing.mechanisms import freshness_posted_price  # noqa: F401
+    from dvmk.pricing.mechanisms import (
+        budget_procurement,  # noqa: F401
+        contextual_bandit_posted_price,  # noqa: F401
+        contribution_fairshare,  # noqa: F401
+        core_selecting_auction,  # noqa: F401
+        externality_vcg,  # noqa: F401
+        first_pricing_auction,  # noqa: F401
+        freshness_posted_price,  # noqa: F401
+        mcafee_double_auction,  # noqa: F401
+        menu_pricing,  # noqa: F401
+        no_arbitrage_projection,  # noqa: F401
+        posted_price,  # noqa: F401
+        proportional_share_procurement,  # noqa: F401
+        second_price_market,  # noqa: F401
+        vcg,  # noqa: F401
+    )

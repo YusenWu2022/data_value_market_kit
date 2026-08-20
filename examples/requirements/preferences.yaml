@@ -1,0 +1,32 @@
+preferences:
+  - record_type: rating
+    user_id: buyer_healthcare
+    metrics: {accuracy: 0.95, coverage: 0.70, freshness: 0.90}
+    rating: 9.2
+  - record_type: rating
+    user_id: buyer_healthcare
+    metrics: {accuracy: 0.80, coverage: 0.85, freshness: 0.70}
+    rating: 7.0
+  - record_type: pairwise
+    user_id: buyer_healthcare
+    preferred: {accuracy: 0.94, coverage: 0.75, freshness: 0.85}
+    rejected: {accuracy: 0.82, coverage: 0.82, freshness: 0.60}
+  - record_type: rating
+    user_id: buyer_research
+    metrics: {accuracy: 0.84, coverage: 0.95, freshness: 0.75}
+    rating: 8.8
+  - record_type: rating
+    user_id: buyer_research
+    metrics: {accuracy: 0.90, coverage: 0.65, freshness: 0.80}
+    rating: 7.4
+  - record_type: pairwise
+    user_id: buyer_research
+    preferred: {accuracy: 0.86, coverage: 0.96, freshness: 0.80}
+    rejected: {accuracy: 0.91, coverage: 0.62, freshness: 0.82}
+
+rights_bundle:
+  license_type: commercial_non_exclusive
+  multiplier: 1.0
+
+cost_context:
+  adoption_cost: 50

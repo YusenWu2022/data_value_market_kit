@@ -1,4 +1,5 @@
 from typing import Dict, Type
+
 from .base import BaseValuator
 
 VALUATOR_REGISTRY: Dict[str, Type[BaseValuator]] = {}
@@ -18,6 +19,9 @@ def get_valuator(name: str) -> Type[BaseValuator]:
 
 
 def import_builtin_valuators() -> None:
-    from dvmk.valuation.value_functions import weighted_user_task  # noqa: F401
-    from dvmk.valuation.value_functions import distribution_preview  # noqa: F401
+    from dvmk.valuation.value_functions import (
+        distribution_preview,  # noqa: F401
+        reflective_symbolic,  # noqa: F401
+        weighted_user_task,  # noqa: F401
+    )
 

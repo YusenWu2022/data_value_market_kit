@@ -1,0 +1,3 @@
+record_type,user_id,value_multiplier,rights_bundle.multiplier,cost_context.adoption_cost
+user,buyer_healthcare,1.15,1.1,250
+user,buyer_research,0.9,1.0,100

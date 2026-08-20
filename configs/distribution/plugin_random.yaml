@@ -1,0 +1,8 @@
+distribution:
+  id: plugin_random
+  seed: 42
+  output_dir: outputs/demo/plugin_distribution
+  sources:
+    - id: random
+      provider: plugin.dataset.example
+      params: {rows: 10}

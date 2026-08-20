@@ -1,0 +1,8 @@
+{"id":"t1","text":"A clearly positive training example.","label":"positive","pred_probs":[0.05,0.95]}
+{"id":"t2","text":"A likely mislabeled negative review.","label":"positive","pred_probs":[0.90,0.10]}
+{"id":"t3","text":"Useful and accurate documentation.","label":"positive","pred_probs":[0.12,0.88]}
+{"id":"t4","text":"The sample is relevant to the task.","label":"positive","pred_probs":[0.20,0.80]}
+{"id":"t5","text":"A clearly negative training example.","label":"negative","pred_probs":[0.94,0.06]}
+{"id":"t6","text":"This record is corrupted and unusable.","label":"negative","pred_probs":[0.86,0.14]}
+{"id":"t7","text":"A likely mislabeled positive review.","label":"negative","pred_probs":[0.08,0.92]}
+{"id":"t8","text":"The annotation does not match the content.","label":"negative","pred_probs":[0.78,0.22]}

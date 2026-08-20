@@ -1,0 +1,29 @@
+pricing:
+  name: contextual_bandit_demo
+  output_dir: outputs/demo/pricing_contextual_bandit
+
+  mechanism:
+    name: pricing.contextual_bandit_posted_price
+    params:
+      price_grid: [2500, 5000, 7500]
+      context_features: [task_fit, urgency]
+      alpha: 0.8
+      ridge: 1.0
+      min_trials_per_arm: 1
+
+  bids:
+    entries:
+      - buyer_id: buyer_text_video_lab
+        product_id: demo_multimodal_pack
+        bid_value: 8500
+        constraints:
+          context: {task_fit: 0.95, urgency: 0.8}
+      - buyer_id: buyer_general_ai_team
+        product_id: demo_multimodal_pack
+        bid_value: 6200
+        constraints:
+          context: {task_fit: 0.7, urgency: 0.4}
+
+  supply: {demo_multimodal_pack: 2}
+  demand: {buyer_text_video_lab: 1, buyer_general_ai_team: 1}
+  market_context: {}

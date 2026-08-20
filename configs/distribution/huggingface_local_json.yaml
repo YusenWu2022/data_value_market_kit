@@ -1,0 +1,13 @@
+distribution:
+  id: huggingface_local_text
+  name: huggingface_local_builder
+  seed: 42
+  output_dir: outputs/demo/huggingface_local_text
+  sources:
+    - id: text
+      provider: dataset.huggingface
+      params:
+        dataset: json
+        split: train
+        data_files: examples/data/text.jsonl
+        max_records: 5

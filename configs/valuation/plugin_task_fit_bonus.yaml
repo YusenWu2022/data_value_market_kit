@@ -1,0 +1,15 @@
+valuation:
+  name: plugin_task_fit_bonus
+  output_dir: outputs/demo/plugin_valuation
+  rights_bundle: {multiplier: 1.0}
+  cost_context: {adoption_cost: 100.0}
+  value_function:
+    name: plugin.valuation.task_fit_bonus
+    params:
+      fit_metric: text_diversity
+      threshold: 0.3
+      bonus: 500.0
+  users:
+    - {user_id: plugin_buyer, value_multiplier: 1.0}
+  tasks:
+    - {task_id: text_training}

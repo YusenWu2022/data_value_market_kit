@@ -1,0 +1,11 @@
+evaluation:
+  name: plugin_text_count
+  product_id: demo_text
+  output_dir: outputs/demo/plugin_text_count
+  data_sources:
+    text: examples/data/text.jsonl
+  metrics:
+    - name: plugin.text.record_count
+      source: text
+      alias: text_record_count_score
+      params: {}

@@ -1,0 +1,26 @@
+distribution:
+  id: demo_multimodal_distribution
+  name: minimal_multimodal_sources
+  seed: 20260819
+  output_dir: outputs/demo/distribution
+  sources:
+    - id: text
+      provider: dataset.local
+      params:
+        path: examples/data/text.jsonl
+    - id: image
+      provider: dataset.local
+      params:
+        path: examples/data/image.jsonl
+    - id: audio
+      provider: dataset.local
+      params:
+        path: examples/data/audio.jsonl
+    - id: video
+      provider: dataset.local
+      params:
+        path: examples/data/video.jsonl
+    - id: multimodal
+      provider: dataset.local
+      params:
+        path: examples/data/multimodal.jsonl

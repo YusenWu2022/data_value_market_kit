@@ -11,7 +11,6 @@ from dvmk.core.deps import ensure_import
 from dvmk.evaluation.base import BaseMetric, MetricResult
 from dvmk.evaluation.registry import register_metric
 
-
 _SCORE_RE = re.compile(r"[-+]?\d*\.?\d+")
 
 

@@ -1,0 +1,8 @@
+{
+  "product_id": "candidate_training_dataset",
+  "metrics": {
+    "accuracy": 0.9,
+    "coverage": 0.84,
+    "freshness": 0.82
+  }
+}

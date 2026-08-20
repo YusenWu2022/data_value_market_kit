@@ -1,7 +1,8 @@
 from dataclasses import asdict, is_dataclass
 from pathlib import Path
 from typing import Any
-from .io import write_json, ensure_dir
+
+from .io import ensure_dir, write_json
 
 
 class ArtifactStore:
