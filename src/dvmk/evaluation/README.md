@@ -2,6 +2,8 @@
 
 This package contains modality-specific metric implementations. Each metric receives data records and returns a `MetricResult`. The runner aggregates the results into an evaluation vector that can be reused by multiple valuation functions.
 
+Fine-grained `sample` / `group` / `source` / `window` score artifacts, cached task-utility evaluation, artifact schemas, and multi-task Pricing compatibility are documented in [the phase-one research interfaces](../../../docs/research_interfaces_phase1.md).
+
 Subdirectories:
 
 - `text`: text corpus and label consistency metrics.

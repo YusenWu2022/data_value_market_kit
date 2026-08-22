@@ -10,6 +10,8 @@ class Bid:
     bid_value: float
     quantity: float = 1.0
     constraints: Dict[str, Any] | None = None
+    task_id: str | None = None
+    metadata: Dict[str, Any] | None = None
 
 
 @dataclass

@@ -2,6 +2,8 @@
 
 The pricing package implements market mechanisms that convert user-specific data values into allocation and payment results.
 
+Pricing keeps the legacy `values[buyer][product]` mechanism view while preserving complete task-specific values. Explicit multi-task aggregation and the versioned research artifact contract are documented in [the phase-one research interfaces](../../../docs/research_interfaces_phase1.md).
+
 A pricing mechanism receives:
 
 - `values`: user-specific valuation results from the valuation stage;
