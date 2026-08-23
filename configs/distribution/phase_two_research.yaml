@@ -1,0 +1,64 @@
+distribution:
+  id: phase_two_distribution_research
+  name: supplier_overlap_tail_drift_views
+  seed: 20260822
+  output_dir: outputs/demo/phase_two_distribution
+  oracle:
+    enabled: true
+  sources:
+    - id: offers
+      provider: synthetic.parametric
+      params:
+        num_rows: 240
+        fields:
+          record_id: {distribution: sequence, start: 1}
+          timestamp: {distribution: sequence, start: 0}
+          segment:
+            distribution: categorical
+            values: [consumer, enterprise, public]
+            weights: [0.6, 0.25, 0.15]
+          category:
+            distribution: categorical
+            values: [head, mid, tail]
+            weights: [0.6, 0.3, 0.1]
+          image:
+            distribution: categorical
+            values: [image_a, image_b, image_c]
+          text:
+            distribution: categorical
+            values: [short, medium, long]
+          label:
+            distribution: bernoulli
+            probability: 0.25
+      transforms:
+        - type: assign_groups
+          field: supplier_id
+          values: [supplier_a, supplier_b, supplier_c]
+          method: dirichlet
+          concentration: 0.7
+          label_field: label
+        - type: cross_group_overlap
+          group_field: supplier_id
+          overlap_rate: 0.1
+          id_field: record_id
+        - type: long_tail
+          field: category
+          exponent: 1.4
+          size: 300
+        - type: missingness
+          mechanism: mar
+          fields: [text]
+          probability: 0.08
+          condition_field: segment
+          condition_values: [enterprise]
+          active_multiplier: 2.5
+        - type: drift
+          field: timestamp
+          regime_field: regime
+          mode: gradual
+          regimes: [early, middle, late]
+      split:
+        method: complementary_views
+        views:
+          image_view: {fields: [record_id, image, category, label, supplier_id, regime]}
+          text_view: {fields: [record_id, text, category, label, supplier_id, regime]}

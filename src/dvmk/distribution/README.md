@@ -51,6 +51,24 @@ Transforms run in YAML order and are recorded in the manifest:
 - `label_shift` resamples to requested class proportions.
 - `covariate_shift` performs exponential-tilt importance resampling toward high or low values.
 - `missingness` creates configurable MCAR-style missing values.
+- `missingness` also supports mechanism-labelled MAR and MNAR experiments. MAR can
+  condition the probability on a field/value or threshold; MNAR can depend on the
+  hidden target field or selected values. The mechanism and effective parameters
+  are recorded in the audit trail.
+- `assign_groups` / `supplier_partition` assigns IID groups or draws a
+  Dirichlet/label-skew allocation. Use this for supplier, site, domain, or
+  ownership heterogeneity before a group split.
+- `cross_group_overlap` creates controlled copies in another group. Copies carry
+  private parent lineage only while transforms run, so overlap and duplication
+  leakage can be measured without exposing benchmark bookkeeping to evaluation.
+- `exact_overlap` / `redundancy` create exact repeated rows; `near_duplicate`
+  creates bounded near-copies, with optional numeric Gaussian
+  perturbations or explicit field replacements, for deduplication and repeated-
+  sale experiments.
+- `long_tail` / `longtail` resamples categories according to a Zipf-like rank
+  exponent. This is useful for head--tail coverage and rare-class pricing studies.
+- `drift` / `concept_drift` labels gradual, abrupt, or recurring temporal regimes
+  in a configurable regime field while retaining the input order.
 - `numeric_noise` / `measurement_noise` adds Gaussian measurement corruption.
 - `label_noise` / `concept_shift` changes the conditional target labels.
 - `shuffle` and `duplicate` support ordering and duplication studies.
@@ -66,6 +84,7 @@ The built-in shifts are transparent benchmark constructors, not substitutes for 
 | `group` / `domain` | Keep hospitals, users, sites, regions, or other domains disjoint. |
 | `temporal` / `stream` | Sort by time, then create past/future or continual-learning experiences without leakage. |
 | `predefined` | Preserve the split field supplied by a benchmark or data provider. |
+| `views` / `complementary_views` | Materialize multiple feature views of the same records. Each view retains configured IDs and a `view_id`; views may be evaluated separately or jointly. |
 
 `output_names` can map split names directly to evaluation source names. Without it, a source such as `credit` produces `credit.train`, `credit.validation`, and `credit.test`.
 
@@ -89,7 +108,54 @@ distribution:
         method: group
         field: account_id
         ratios: {train: 0.8, test: 0.2}
+      oracle:
+        enabled: true
 ```
+
+### Research oracle artifacts
+
+The optional `oracle` setting produces one sidecar JSON artifact per materialized
+source under `oracle/`. It uses schema `dvmk.distribution_oracle/v1` and contains
+the ordered transform trace, split information, and row-level lineage (including
+overlap parents, groups, regimes, and missing fields). The public JSONL remains
+free of private `_dvmk_*` fields, and evaluation does not read the oracle by
+default. This separation makes it possible to publish a benchmark input while
+retaining a trusted answer key for leakage, provenance, and mechanism analysis.
+
+For example, a complementary-view benchmark can be expressed as:
+
+```yaml
+distribution:
+  id: complementary_views
+  seed: 42
+  oracle: {enabled: true}
+  sources:
+    - id: offers
+      provider: synthetic.parametric
+      params: {num_rows: 100, fields: {record_id: {distribution: sequence}}}
+      transforms:
+        - type: assign_groups
+          field: supplier_id
+          values: [supplier_a, supplier_b]
+          method: dirichlet
+          concentration: 0.5
+        - type: cross_group_overlap
+          group_field: supplier_id
+          overlap_rate: 0.1
+        - type: drift
+          field: timestamp
+          regimes: [early, middle, late]
+          mode: gradual
+      split:
+        method: complementary_views
+        views:
+          image: {fields: [image, label]}
+          text: {fields: [text, label]}
+```
+
+Oracle files are benchmark metadata, not additional data inputs or a replacement
+for the `Distribution → Evaluation → Valuation → Pricing` contracts. They should
+be access-controlled or omitted when publishing a challenge dataset.
 
 Run it with:
 
@@ -114,6 +180,7 @@ Additional ready-to-run distributions:
 |---|---|
 | `configs/distribution/empirical_text_bootstrap.yaml` | An empirical distribution learned by bootstrap-resampling a real local dataset. |
 | `configs/distribution/synthetic_shifted_tabular.yaml` | Parametric fields, target relationship, corruption, and stratified splits. |
+| `configs/distribution/phase_two_research.yaml` | Supplier/label-skew groups, cross-group overlap, long-tail resampling, MAR missingness, gradual drift, complementary views, and an optional oracle. |
 | `configs/distribution/sklearn_iris.yaml` | A real dataset from the scikit-learn catalog (`.[dataops]`). |
 | `configs/distribution/huggingface_local_json.yaml` | The Hugging Face loader contract without a network download (`.[datasets]`). |
 

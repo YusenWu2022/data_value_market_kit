@@ -102,6 +102,40 @@ def _predefined(
     return dict(output)
 
 
+def _views(
+    records: list[dict[str, Any]], config: dict[str, Any]
+) -> tuple[dict[str, list[dict[str, Any]]], dict[str, Any]]:
+    views = config.get("views")
+    if not isinstance(views, dict) or not views:
+        raise ValueError("views split requires a non-empty mapping of view names to field lists")
+    id_fields = list(config.get("id_fields", ["record_id", "id"]))
+    output = {}
+    metadata = {}
+    for view_name, spec in views.items():
+        if isinstance(spec, dict):
+            fields = list(spec.get("fields", []))
+        else:
+            fields = list(spec)
+        if not fields:
+            raise ValueError(f"View {view_name!r} must select at least one field")
+        rows = []
+        for row in records:
+            view = {field: row[field] for field in fields if field in row}
+            for id_field in id_fields:
+                if id_field in row:
+                    view[id_field] = row[id_field]
+            # Preserve private lineage until the runner emits the separate
+            # oracle artifact. These keys are stripped from public JSONL.
+            for field, value in row.items():
+                if str(field).startswith("_dvmk_"):
+                    view[field] = value
+            view[str(config.get("view_field", "view_id"))] = str(view_name)
+            rows.append(view)
+        output[str(view_name)] = rows
+        metadata[str(view_name)] = {"fields": fields, "record_count": len(rows)}
+    return output, metadata
+
+
 def split_records(
     records: list[dict[str, Any]],
     config: dict[str, Any] | None,
@@ -111,6 +145,16 @@ def split_records(
     if not config:
         return {"": [dict(row) for row in records]}, {"method": "none"}
     method = config.get("method", "random")
+    if method in {"views", "complementary", "complementary_views"}:
+        output, view_metadata = _views(records, config)
+        output_names = config.get("output_names", {})
+        renamed = {output_names.get(name, name): rows for name, rows in output.items()}
+        return renamed, {
+            "method": method,
+            "field": config.get("field"),
+            "counts": {name: len(rows) for name, rows in renamed.items()},
+            "views": view_metadata,
+        }
     if method == "predefined":
         output = _predefined(records, config)
     else:

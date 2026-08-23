@@ -37,6 +37,31 @@ def _records_sha256(records: list[dict[str, Any]]) -> str:
     return digest.hexdigest()
 
 
+def _file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _strip_internal_fields(row: dict[str, Any]) -> dict[str, Any]:
+    """Remove lineage-only fields before materializing a public data source."""
+    return {key: value for key, value in row.items() if not str(key).startswith("_dvmk_")}
+
+
+def _oracle_config(source: dict[str, Any], distribution: dict[str, Any]) -> dict[str, Any]:
+    """Resolve source-level oracle settings, with an optional distribution default."""
+    value = source.get("oracle", distribution.get("oracle", {}))
+    if value is True:
+        return {"enabled": True}
+    if not value:
+        return {"enabled": False}
+    if not isinstance(value, dict):
+        raise ValueError("Distribution oracle configuration must be a mapping or boolean")
+    return dict(value)
+
+
 def _redact_config(value: Any, key: str = "") -> Any:
     sensitive_markers = ("token", "password", "secret", "api_key", "authorization", "credential")
     if any(marker in key.lower() for marker in sensitive_markers):
@@ -89,7 +114,13 @@ def run_distribution(config_path: str, output_dir: str | None = None) -> dict[st
         provider_cls = get_distribution(provider_name)
         provider = provider_cls(**item.get("params", {}))
         batch = provider.generate(rng=rng, context=distribution_cfg.get("context", {}))
-        transformed, transform_audit = apply_transforms(batch.records, item.get("transforms"), rng)
+        oracle_cfg = _oracle_config(item, distribution_cfg)
+        transformed, transform_audit, transform_oracle = apply_transforms(
+            batch.records,
+            item.get("transforms"),
+            rng,
+            return_oracle=True,
+        )
         partitions, split_metadata = split_records(transformed, item.get("split"), rng)
         has_named_splits = bool(item.get("split"))
         explicit_output_names = bool((item.get("split") or {}).get("output_names"))
@@ -103,13 +134,14 @@ def run_distribution(config_path: str, output_dir: str | None = None) -> dict[st
             if output_name in manifest_sources:
                 raise ValueError(f"Duplicate materialized distribution source '{output_name}'")
             filename = _file_name(output_name)
-            write_jsonl(out_dir / filename, records)
-            fields = sorted({key for row in records for key in row})
+            public_records = [_strip_internal_fields(row) for row in records]
+            write_jsonl(out_dir / filename, public_records)
+            fields = sorted({key for row in public_records for key in row})
             source_manifest = {
                 "path": filename,
                 "format": "jsonl",
-                "record_count": len(records),
-                "sha256": _records_sha256(records),
+                "record_count": len(public_records),
+                "sha256": _records_sha256(public_records),
                 "fields": fields,
                 "provider": provider_name,
                 "source_id": source_id,
@@ -121,6 +153,60 @@ def run_distribution(config_path: str, output_dir: str | None = None) -> dict[st
                 "split_config": _redact_config(item.get("split")),
                 "split_metadata": split_metadata,
             }
+            if oracle_cfg.get("enabled", False):
+                group_fields = []
+                regime_fields = []
+                for transform_item in item.get("transforms", []) or []:
+                    transform_type = transform_item.get("type", transform_item.get("name"))
+                    if transform_type in {"assign_groups", "group_partition", "supplier_partition"}:
+                        group_fields.append(str(transform_item.get("field", "supplier_id")))
+                    elif transform_type in {"cross_group_overlap", "group_overlap", "overlap"}:
+                        group_fields.append(str(transform_item.get("group_field", "supplier_id")))
+                    elif transform_type in {"drift", "concept_drift"}:
+                        regime_fields.append(str(transform_item.get("regime_field", "regime")))
+                oracle_rows = []
+                for row in records:
+                    oracle_id = row.get("_dvmk_oracle_id")
+                    group = next((row[field] for field in group_fields if field in row), None)
+                    regime = next((row[field] for field in regime_fields if field in row), None)
+                    oracle_rows.append(
+                        {
+                            "oracle_id": oracle_id,
+                            "parent_oracle_id": row.get("_dvmk_parent_oracle_id"),
+                            "group": group if group is not None else row.get("supplier_id", row.get("group_id")),
+                            "regime": regime if regime is not None else row.get("_dvmk_regime", row.get("regime")),
+                            "missing_fields": [
+                                key
+                                for key, value in row.items()
+                                if value is None and not str(key).startswith("_dvmk_")
+                            ],
+                        }
+                    )
+                oracle_payload = {
+                    "schema_version": "dvmk.distribution_oracle/v1",
+                    "distribution_id": distribution_cfg.get(
+                        "id", distribution_cfg.get("name", "distribution")
+                    ),
+                    "source_id": source_id,
+                    "materialized_source": output_name,
+                    "seed": seed,
+                    "transforms": _redact_config(transform_oracle.get("transforms", [])),
+                    "transform_audit": transform_audit,
+                    "split": split_name or None,
+                    "split_config": _redact_config(item.get("split")),
+                    "row_trace": oracle_rows,
+                }
+                oracle_filename = f"oracle/{_file_name(output_name)[:-6]}.oracle.json"
+                write_json(out_dir / oracle_filename, oracle_payload)
+                source_manifest.update(
+                    {
+                        "oracle_artifact": oracle_filename,
+                        "oracle_schema_version": oracle_payload["schema_version"],
+                        "oracle_config": _redact_config(oracle_cfg),
+                        "oracle_record_count": len(oracle_rows),
+                        "oracle_sha256": _file_sha256(out_dir / oracle_filename),
+                    }
+                )
             manifest_sources[output_name] = source_manifest
             data_sources[output_name] = filename
 
