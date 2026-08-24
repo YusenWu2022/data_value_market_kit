@@ -1,0 +1,43 @@
+analysis:
+  id: phase_five_benchmark_analysis
+  seed: 20260824
+  benchmark: ../../outputs/demo/market_benchmark/market_benchmark.json
+  output_dir: outputs/demo/market_analysis
+  confidence: 0.95
+  bootstrap_samples: 1000
+  max_failure_witnesses: 100
+
+  leaderboards:
+    - id: run_true_welfare
+      artifact: runs
+      metric: true_welfare
+      direction: maximize
+      group_by: [instance_id, mechanism_id, bid_policy_id]
+      require_properties:
+        - capacity_feasible
+        - demand_feasible
+        - nonnegative_payments
+        - true_value_coverage
+
+    - id: long_horizon_welfare
+      artifact: sequences
+      metric: discounted_true_welfare
+      direction: maximize
+      group_by: [instance_id, mechanism_id, bid_policy_id]
+
+  comparisons:
+    - id: mechanisms_vs_posted_price
+      artifact: runs
+      metric: true_welfare
+      compare_field: mechanism_id
+      baseline: posted_price
+      group_by: [instance_id, bid_policy_id]
+      paired_by: [round_id, repetition]
+
+    - id: bid_shading_sensitivity
+      artifact: runs
+      metric: seller_revenue
+      compare_field: bid_policy_id
+      baseline: truthful
+      group_by: [instance_id, mechanism_id]
+      paired_by: [round_id, repetition]

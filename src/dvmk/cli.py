@@ -1,5 +1,6 @@
 import argparse
 
+from dvmk.analysis.runner import run_analysis
 from dvmk.benchmark.runner import run_benchmark
 from dvmk.core.config import load_yaml
 from dvmk.core.io import ensure_dir, write_text
@@ -7,6 +8,7 @@ from dvmk.core.plugins import load_plugin_file
 from dvmk.distribution.runner import run_distribution
 from dvmk.evaluation.runner import run_evaluation
 from dvmk.pricing.runner import run_pricing
+from dvmk.simulation.runner import run_simulation
 from dvmk.valuation.runner import run_valuation
 
 
@@ -53,6 +55,23 @@ def cmd_benchmark(args):
     payload = run_benchmark(args.config, args.values, args.output)
     print(
         f"Wrote {payload['run_count']} market benchmark run(s) "
+        f"to {args.output or 'configured output dir'}"
+    )
+
+
+def cmd_simulate(args):
+    _load_plugins(args)
+    payload = run_simulation(args.config, args.values, args.output)
+    print(
+        f"Wrote {payload['num_rounds']} market simulation round(s) "
+        f"to {args.output or 'configured output dir'}"
+    )
+
+
+def cmd_analyze(args):
+    payload = run_analysis(args.config, args.benchmark, args.output)
+    print(
+        f"Wrote {payload['leaderboard_rows']} leaderboard row(s) "
         f"to {args.output or 'configured output dir'}"
     )
 
@@ -160,6 +179,19 @@ def main(argv=None):
     p.add_argument("--output", required=False)
     p.add_argument("--plugin-file", action="append", default=[])
     p.set_defaults(func=cmd_benchmark)
+
+    p = sub.add_parser("simulate")
+    p.add_argument("--config", required=True)
+    p.add_argument("--values", required=False)
+    p.add_argument("--output", required=False)
+    p.add_argument("--plugin-file", action="append", default=[])
+    p.set_defaults(func=cmd_simulate)
+
+    p = sub.add_parser("analyze")
+    p.add_argument("--config", required=True)
+    p.add_argument("--benchmark", required=False)
+    p.add_argument("--output", required=False)
+    p.set_defaults(func=cmd_analyze)
 
     args = parser.parse_args(argv)
     args.func(args)

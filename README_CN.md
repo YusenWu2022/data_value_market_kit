@@ -302,9 +302,37 @@ Runner 分开计算真实价值 welfare、reported-bid welfare 和机制自身�
 [第三阶段设计](docs/research_benchmark_phase3_CN.md)和
 [Benchmark 包文档](src/dvmk/benchmark/README.md)。
 
-## 9. 本地 Plugin
+## 9. 策略仿真、统计分析与实验 Lineage
 
-`--plugin-file` 可重复指定，并适用于 `distribute`、`evaluate`、`value`、`price`、`benchmark`、`run`。
+第四阶段增加轻量重复市场仿真。参与者只表达 buyer ID、已有 valuation products、报价
+strategy 和显式 JSON state，不封装业务账户或角色。内置 truthful、fixed/adaptive
+shading、epsilon-greedy shading 和 budget pacing：
+
+```bash
+dvmk simulate \
+  --config configs/simulation/phase_four_strategy_simulation.yaml \
+  --output outputs/demo/market_simulation
+```
+
+第五阶段在校验 Benchmark artifact 路径、SHA-256 和记录数后，生成带性质约束的排行榜、
+paired bootstrap 比较、失败 witness 和贯穿 distribution/valuation/benchmark/analysis 的
+lineage：
+
+```bash
+dvmk analyze \
+  --config configs/analysis/phase_five_market_analysis.yaml \
+  --benchmark outputs/demo/market_benchmark/market_benchmark.json \
+  --output outputs/demo/market_analysis
+```
+
+策略仿真不被描述为均衡或 no-regret 证明，bootstrap 区间也不能修复有偏或不独立的实验
+设计。完整说明见 [第四、第五阶段设计](docs/research_phases4_5_CN.md)、
+[Simulation 文档](src/dvmk/simulation/README.md)和
+[Analysis 文档](src/dvmk/analysis/README.md)。
+
+## 10. 本地 Plugin
+
+`--plugin-file` 可重复指定，并适用于 `distribute`、`evaluate`、`value`、`price`、`benchmark`、`simulate`、`run`。
 
 数据分布 plugin：
 
@@ -346,7 +374,7 @@ dvmk price \
 
 更多说明见 [plugins/README.md](plugins/README.md)。
 
-## 10. 扩展内置组件
+## 11. 扩展内置组件
 
 - Distribution：继承 `BaseDistribution`，返回 `DistributionBatch`，用 `register_distribution` 注册。
 - Evaluation：继承 `BaseMetric`，返回 `MetricResult`，用 `register_metric` 注册。
@@ -355,7 +383,7 @@ dvmk price \
 
 成熟的内置组件还需在对应 registry 的 `import_builtin_*` 中导入，并补 YAML、测试和文档。
 
-## 11. 测试与代码检查
+## 12. 测试与代码检查
 
 ```bash
 python -m pip install -e ".[dev]"
@@ -365,7 +393,7 @@ ruff check src tests plugins
 
 测试覆盖：旧三层 pipeline、新四层 pipeline、确定性参数构造、manifest 完整性、真实 JSONL 物化、group/time split、合成偏移以及 plugin 加载。
 
-## 12. 数据治理
+## 13. 数据治理
 
 `distribution_manifest.json` 提供可复现 provenance，但不等于法律授权。在下载、变换、评估、估值或定价前，必须确认：
 
@@ -374,6 +402,6 @@ ruff check src tests plugins
 - 数据保留、删除、跨境和行业合规要求；
 - 上游数据集及模型生成数据的限制。
 
-## 13. License
+## 14. License
 
 MIT License，见 [LICENSE](LICENSE)。

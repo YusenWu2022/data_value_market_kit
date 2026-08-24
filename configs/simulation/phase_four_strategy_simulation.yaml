@@ -1,0 +1,37 @@
+simulation:
+  id: phase_four_repeated_market
+  seed: 20260824
+  values: ../../examples/data/benchmark_values.json
+  output_dir: outputs/demo/market_simulation
+  discount_factor: 0.95
+  task_aggregation: error
+
+  mechanism:
+    name: pricing.posted_price
+    params:
+      posted_prices: {research_dataset: 60.0}
+
+  supply: {research_dataset: 2}
+  demand: {buyer_a: 1, buyer_b: 1, buyer_c: 1}
+
+  participants:
+    - buyer_id: buyer_a
+      strategy:
+        name: strategy.adaptive_shading
+        params: {initial_shading: 0.5, step: 0.1, min_shading: 0.3, max_shading: 1.0}
+    - buyer_id: buyer_b
+      strategy:
+        name: strategy.epsilon_greedy_shading
+        params: {arms: [0.5, 0.75, 1.0], epsilon: 0.1}
+    - buyer_id: buyer_c
+      strategy:
+        name: strategy.budget_pacing
+        params: {total_budget: 180.0}
+
+  rounds:
+    - {id: launch_1, value_multiplier: 1.0}
+    - {id: launch_2, value_multiplier: 1.0}
+    - {id: mature_1, value_multiplier: 0.9}
+    - {id: mature_2, value_multiplier: 0.85}
+    - {id: stale_1, value_multiplier: 0.75, active_buyers: [buyer_a, buyer_b]}
+    - {id: stale_2, value_multiplier: 0.65, active_buyers: [buyer_a, buyer_b]}

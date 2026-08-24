@@ -230,9 +230,39 @@ not-applicable when the common protocol cannot identify a property; they do not
 claim general truthfulness or equilibrium guarantees. See the complete
 [benchmark guide](src/dvmk/benchmark/README.md).
 
+## Stateful strategy simulation and audited analysis
+
+Phase four adds a repeated-market policy simulator while keeping participant
+abstraction intentionally small: buyer ID, valued products, registered strategy,
+and explicit JSON state. Built-ins cover truthful bidding, fixed/adaptive
+shading, epsilon-greedy shading, and budget pacing.
+
+```bash
+dvmk simulate \
+  --config configs/simulation/phase_four_strategy_simulation.yaml \
+  --output outputs/demo/market_simulation
+```
+
+Phase five verifies Benchmark artifact paths, hashes, and counts before producing
+constraint-aware leaderboards, paired bootstrap comparisons, failure witnesses,
+and end-to-end lineage:
+
+```bash
+dvmk analyze \
+  --config configs/analysis/phase_five_market_analysis.yaml \
+  --benchmark outputs/demo/market_benchmark/market_benchmark.json \
+  --output outputs/demo/market_analysis
+```
+
+The simulator does not claim equilibrium or no-regret behavior, and statistical
+intervals do not repair a biased experiment design. See the detailed
+[simulation guide](src/dvmk/simulation/README.md),
+[analysis guide](src/dvmk/analysis/README.md), and
+[Chinese phase-four/five design](docs/research_phases4_5_CN.md).
+
 ## Local plugins
 
-`--plugin-file` is repeatable and works with `distribute`, `evaluate`, `value`, `price`, `benchmark`, and `run`.
+`--plugin-file` is repeatable and works with `distribute`, `evaluate`, `value`, `price`, `benchmark`, `simulate`, and `run`.
 
 Distribution plugin:
 
