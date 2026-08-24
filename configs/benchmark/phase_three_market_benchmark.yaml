@@ -1,0 +1,49 @@
+benchmark:
+  id: phase_three_market_mechanism_benchmark
+  seed: 20260823
+  values: ../../examples/data/benchmark_values.json
+  output_dir: outputs/demo/market_benchmark
+  repetitions: 2
+  discount_factor: 0.95
+  task_aggregation: error
+
+  supply:
+    research_dataset: 2
+  demand:
+    buyer_a: 1
+    buyer_b: 1
+    buyer_c: 1
+
+  bid_policies:
+    - id: truthful
+      mode: truthful
+    - id: shaded_80
+      mode: shaded
+      shading: 0.8
+
+  rounds:
+    - id: launch
+      value_multiplier: 1.0
+    - id: mature
+      value_multiplier: 0.85
+    - id: stale
+      value_multiplier: 0.65
+
+  mechanisms:
+    - id: posted_price
+      name: pricing.posted_price
+      params:
+        posted_prices: {research_dataset: 60.0}
+    - id: first_price
+      name: pricing.first_price_auction
+      params: {reserve_price: 30.0}
+    - id: second_price
+      name: pricing.second_price_market
+      params: {reserve_price: 30.0}
+    - id: learning_posted_price
+      name: pricing.contextual_bandit_posted_price
+      params:
+        price_grid: [40.0, 60.0, 80.0]
+        min_trials_per_arm: 1
+        alpha: 0.8
+      state_handoff: [bandit_state]

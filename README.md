@@ -23,6 +23,7 @@ Chinese documentation: [README_CN.md](README_CN.md)
 - Built-in evaluation metrics for text, image, audio, video, and multimodal products.
 - Buyer/task-specific valuation functions.
 - Posted-price, auction, VCG-style, menu, procurement, and contribution-aware pricing mechanisms.
+- A reproducible market benchmark runner for mechanism, bid-policy, repeated-round, and long-horizon comparisons.
 - Registries and repeatable `--plugin-file` loading for all extension types.
 - YAML examples, small JSONL fixtures, tests, and runnable three- and four-stage demos.
 
@@ -205,9 +206,33 @@ Three research-oriented pricing implementations complement the existing auctions
 
 Each produces property diagnostics and states its incentive and complexity limitations. See the detailed [valuation guide](src/dvmk/valuation/README.md) and [pricing guide](src/dvmk/pricing/README.md) for schemas, formulas, configuration, model-state reuse, research lineage, and validation advice.
 
+## Market benchmark and long-horizon experiments
+
+The benchmark runner consumes the unchanged valuation artifact and executes a
+controlled Cartesian matrix of registered Pricing mechanisms, truthful/shaded or
+explicit bid policies, ordered market rounds, and repetitions:
+
+```bash
+dvmk benchmark \
+  --config configs/benchmark/phase_three_market_benchmark.yaml \
+  --output outputs/demo/market_benchmark
+```
+
+It independently recomputes true-value and reported-bid welfare, payments,
+revenue, utility, allocation coverage, and generic feasibility/IR/budget checks.
+Stateful diagnostics such as `bandit_state` can be handed explicitly to the next
+round, while sequence outputs record cumulative and discounted metrics. The
+example produces 48 controlled runs and requires no optional dependency.
+
+Outputs use `dvmk.market_benchmark/v1` plus JSONL run and sequence artifacts with
+record counts and SHA-256 hashes. Generic checks deliberately return
+not-applicable when the common protocol cannot identify a property; they do not
+claim general truthfulness or equilibrium guarantees. See the complete
+[benchmark guide](src/dvmk/benchmark/README.md).
+
 ## Local plugins
 
-`--plugin-file` is repeatable and works with `distribute`, `evaluate`, `value`, `price`, and `run`.
+`--plugin-file` is repeatable and works with `distribute`, `evaluate`, `value`, `price`, `benchmark`, and `run`.
 
 Distribution plugin:
 

@@ -280,9 +280,31 @@ dvmk price --config configs/pricing/proportional_share_procurement.yaml \
 
 更完整的输入 schema、公式、研究来源、机制选择表和 benchmark 指标见 [定价层详细说明](src/dvmk/pricing/README.md)。
 
-## 8. 本地 Plugin
+## 8. 市场机制 Benchmark 与长序列实验
 
-`--plugin-file` 可重复指定，并适用于 `distribute`、`evaluate`、`value`、`price`、`run`。
+新增 `dvmk benchmark`，直接读取既有 Valuation 产物并复用 Pricing registry，不改变
+四层接口：
+
+```bash
+dvmk benchmark \
+  --config configs/benchmark/phase_three_market_benchmark.yaml \
+  --output outputs/demo/market_benchmark
+```
+
+配置可以构造 `机制 × 报价策略 × 有序时间轮次 × 重复实验` 的受控矩阵。每轮可以调整
+全局、买方或产品价值倍率，以及 supply、demand 和 market context；有状态机制可以把
+指定 diagnostics（如 `bandit_state`）显式传给下一轮。产物同时包含逐轮指标、序列累计/
+折现指标、实验维度、运行元数据、记录数和 SHA-256。
+
+Runner 分开计算真实价值 welfare、reported-bid welfare 和机制自身报告的 welfare，并检查
+容量、需求、支付非负、可识别时的买方 IR 与弱预算平衡。接口不能识别的性质明确标为
+`not_applicable`，不会据此声称 DSIC、BIC、core 或均衡性质。完整说明见
+[第三阶段设计](docs/research_benchmark_phase3_CN.md)和
+[Benchmark 包文档](src/dvmk/benchmark/README.md)。
+
+## 9. 本地 Plugin
+
+`--plugin-file` 可重复指定，并适用于 `distribute`、`evaluate`、`value`、`price`、`benchmark`、`run`。
 
 数据分布 plugin：
 
@@ -324,7 +346,7 @@ dvmk price \
 
 更多说明见 [plugins/README.md](plugins/README.md)。
 
-## 9. 扩展内置组件
+## 10. 扩展内置组件
 
 - Distribution：继承 `BaseDistribution`，返回 `DistributionBatch`，用 `register_distribution` 注册。
 - Evaluation：继承 `BaseMetric`，返回 `MetricResult`，用 `register_metric` 注册。
@@ -333,7 +355,7 @@ dvmk price \
 
 成熟的内置组件还需在对应 registry 的 `import_builtin_*` 中导入，并补 YAML、测试和文档。
 
-## 10. 测试与代码检查
+## 11. 测试与代码检查
 
 ```bash
 python -m pip install -e ".[dev]"
@@ -343,7 +365,7 @@ ruff check src tests plugins
 
 测试覆盖：旧三层 pipeline、新四层 pipeline、确定性参数构造、manifest 完整性、真实 JSONL 物化、group/time split、合成偏移以及 plugin 加载。
 
-## 11. 数据治理
+## 12. 数据治理
 
 `distribution_manifest.json` 提供可复现 provenance，但不等于法律授权。在下载、变换、评估、估值或定价前，必须确认：
 
@@ -352,6 +374,6 @@ ruff check src tests plugins
 - 数据保留、删除、跨境和行业合规要求；
 - 上游数据集及模型生成数据的限制。
 
-## 12. License
+## 13. License
 
 MIT License，见 [LICENSE](LICENSE)。

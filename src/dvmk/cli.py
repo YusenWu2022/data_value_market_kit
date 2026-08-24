@@ -1,5 +1,6 @@
 import argparse
 
+from dvmk.benchmark.runner import run_benchmark
 from dvmk.core.config import load_yaml
 from dvmk.core.io import ensure_dir, write_text
 from dvmk.core.plugins import load_plugin_file
@@ -43,6 +44,15 @@ def cmd_distribute(args):
     payload = run_distribution(args.config, args.output)
     print(
         f"Wrote {len(payload['sources'])} distribution source(s) "
+        f"to {args.output or 'configured output dir'}"
+    )
+
+
+def cmd_benchmark(args):
+    _load_plugins(args)
+    payload = run_benchmark(args.config, args.values, args.output)
+    print(
+        f"Wrote {payload['run_count']} market benchmark run(s) "
         f"to {args.output or 'configured output dir'}"
     )
 
@@ -143,6 +153,13 @@ def main(argv=None):
     p.add_argument("--config", required=True)
     p.add_argument("--plugin-file", action="append", default=[])
     p.set_defaults(func=cmd_run)
+
+    p = sub.add_parser("benchmark")
+    p.add_argument("--config", required=True)
+    p.add_argument("--values", required=False)
+    p.add_argument("--output", required=False)
+    p.add_argument("--plugin-file", action="append", default=[])
+    p.set_defaults(func=cmd_benchmark)
 
     args = parser.parse_args(argv)
     args.func(args)

@@ -1,0 +1,28 @@
+{
+  "schema_version": "dvmk.valuation/v2",
+  "product_id": "research_dataset",
+  "distribution_id": "phase_two_distribution_research",
+  "values": [
+    {
+      "user_id": "buyer_a",
+      "task_id": "model_training",
+      "product_id": "research_dataset",
+      "value": 120.0,
+      "currency": "USD"
+    },
+    {
+      "user_id": "buyer_b",
+      "task_id": "model_training",
+      "product_id": "research_dataset",
+      "value": 90.0,
+      "currency": "USD"
+    },
+    {
+      "user_id": "buyer_c",
+      "task_id": "model_training",
+      "product_id": "research_dataset",
+      "value": 55.0,
+      "currency": "USD"
+    }
+  ]
+}
